@@ -1,493 +1,1124 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" class="light">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Esame Integrale 127 — الامتحان التفاعلي المودرن</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<style>
-  :root {
-    --bg: #0b0f17;
-    --bg-elev: rgba(18, 25, 38, 0.78);
-    --card: rgba(20, 28, 43, 0.85);
-    --card-solid: #141c2b;
-    --border: rgba(148, 163, 184, 0.16);
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-2: #818cf8;
-    --ok-bg: rgba(16, 185, 129, 0.16);
-    --ok-border: #10b981;
-    --ok-text: #6ee7b7;
-    --bad-bg: rgba(244, 63, 94, 0.16);
-    --bad-border: #f43f5e;
-    --bad-text: #fda4af;
-    --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-  }
-  [data-theme="light"] {
-    --bg: #f6f8fc;
-    --bg-elev: rgba(255, 255, 255, 0.82);
-    --card: rgba(255, 255, 255, 0.92);
-    --card-solid: #ffffff;
-    --border: rgba(15, 23, 42, 0.1);
-    --text: #0f172a;
-    --muted: #475569;
-    --accent: #0284c7;
-    --accent-2: #4f46e5;
-    --ok-bg: rgba(16, 185, 129, 0.12);
-    --ok-border: #059669;
-    --ok-text: #065f46;
-    --bad-bg: rgba(225, 29, 72, 0.12);
-    --bad-border: #e11d48;
-    --bad-text: #9f1239;
-    --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
-    background:
-      radial-gradient(900px 500px at 10% -5%, rgba(56, 189, 248, 0.18), transparent 60%),
-      radial-gradient(800px 500px at 90% 0%, rgba(129, 140, 248, 0.16), transparent 60%),
-      var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    transition: background 0.25s ease, color 0.25s ease;
-  }
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    background: var(--bg-elev);
-    border-bottom: 1px solid var(--border);
-  }
-  .topbar-inner {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 12px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid;
-    place-items: center;
-    color: #fff;
-    font-weight: 800;
-    font-size: 0.95rem;
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28);
-  }
-  .brand-title { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
-  .brand-sub { font-size: 0.78rem; color: var(--muted); }
-  .controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .seg {
-    display: inline-flex;
-    background: rgba(148, 163, 184, 0.12);
-    padding: 3px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-  }
-  .seg button {
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    padding: 7px 14px;
-    border-radius: 9px;
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .seg button.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-  }
-  select, input, .btn {
-    font-family: inherit;
-    font-size: 0.85rem;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: var(--card-solid);
-    color: var(--text);
-    padding: 8px 12px;
-    outline: none;
-    transition: border-color 0.2s ease, transform 0.15s ease;
-  }
-  select:focus, input:focus { border-color: var(--accent); }
-  .btn {
-    cursor: pointer;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #fff;
-    border: none;
-  }
-  .layout {
-    max-width: 1240px;
-    margin: 22px auto;
-    padding: 0 18px 56px;
-    display: grid;
-    grid-template-columns: 1fr 310px;
-    gap: 20px;
-    align-items: start;
-  }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
-  .kpi-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 16px;
-  }
-  @media (max-width: 640px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
-  .kpi {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
-  }
-  .kpi .label { font-size: 0.78rem; color: var(--muted); }
-  .kpi .val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
-  .progress-wrap {
-    height: 8px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.16);
-    overflow: hidden;
-    margin-bottom: 16px;
-  }
-  .progress-bar {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    transition: width 0.3s ease;
-  }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 24px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-  }
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .pill {
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: rgba(56, 189, 248, 0.14);
-    color: var(--accent);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-  }
-  .q-text {
-    direction: ltr;
-    text-align: left;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    font-size: 1.32rem;
-    font-weight: 700;
-    line-height: 1.5;
-    margin: 10px 0 6px;
-  }
-  .q-ar { color: var(--muted); font-size: 0.98rem; margin-bottom: 18px; }
-  .opts { display: grid; gap: 10px; }
-  .opt {
-    width: 100%;
-    direction: ltr;
-    text-align: left;
-    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
-    font-size: 1rem;
-    padding: 13px 16px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: rgba(148, 163, 184, 0.06);
-    color: var(--text);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    transition: all 0.18s ease;
-  }
-  .opt:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.09); transform: translateX(2px); }
-  .opt .key {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    font-weight: 800;
-    font-size: 0.82rem;
-    background: rgba(148, 163, 184, 0.16);
-    flex-shrink: 0;
-  }
-  .opt.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); font-weight: 700; }
-  .opt.ok .key { background: var(--ok-border); color: #fff; }
-  .opt.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
-  .opt.bad .key { background: var(--bad-border); color: #fff; }
-  .exp {
-    margin-top: 16px;
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: rgba(129, 140, 248, 0.1);
-    border: 1px solid rgba(129, 140, 248, 0.25);
-    font-size: 0.92rem;
-  }
-  .nav-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .sidebar { position: sticky; top: 82px; }
-  .grid-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .q-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
-    max-height: 410px;
-    overflow: auto;
-    padding-left: 2px;
-  }
-  .q-grid button {
-    padding: 6px 0;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: rgba(148, 163, 184, 0.08);
-    color: var(--text);
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .q-grid button.current { outline: 2px solid var(--accent); }
-  .q-grid button.done-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
-  .q-grid button.done-bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
-  .idiom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-  .idiom-card {
-    padding: 16px;
-    border-radius: 16px;
-    border: 1px solid var(--border);
-    background: rgba(148, 163, 184, 0.06);
-  }
-  .idiom-card .it { direction: ltr; text-align: left; font-weight: 800; color: var(--accent); font-size: 1.02rem; }
-  .hidden { display: none; }
-  .kbd-hint { font-size: 0.76rem; color: var(--muted); }
-</style>
-</head>
-<body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo">127</div>
-      <div>
-        <div class="brand-title">الامتحان التفاعلي المودرن</div>
-        <div class="brand-sub">Esame Integrale • د/ هدي ود/ هوايدا + بنك المراجعة</div>
-      </div>
-    </div>
-    <div class="controls">
-      <div class="seg">
-        <button id="tabQuiz" class="active" onclick="showTab('quiz')">الاختيار من متعدد</button>
-        <button id="tabEssay" onclick="showTab('essay')">المقالي والـ 17 تعبير</button>
-      </div>
-      <select id="secFilter" onchange="filterQ()"></select>
-      <input id="search" placeholder="ابحث في الأسئلة..." oninput="filterQ()" />
-      <button class="btn" onclick="toggleTheme()" title="تبديل الوضع">🌓</button>
-      <button class="btn" onclick="resetAll()">تصفير</button>
-    </div>
-  </div>
-</header>
-
-<div class="layout">
-  <main id="quizTab">
-    <div class="kpi-row" id="kpis"></div>
-    <div class="progress-wrap"><div class="progress-bar" id="prog"></div></div>
-    <div class="card" id="qBox"></div>
-    <div class="nav-bar">
-      <div style="display:flex;gap:8px;">
-        <button class="btn" onclick="prev()">← السابق</button>
-        <button class="btn" onclick="next()">التالي →</button>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <span class="kbd-hint">اختصارات: A-D للإجابة • ← → للتنقل</span>
-        <button class="btn btn-primary" onclick="summary()">إنهاء وعرض التقرير</button>
-      </div>
-    </div>
-    <div class="card hidden" id="sumBox"></div>
-  </main>
-
-  <main id="essayTab" class="hidden">
-    <div class="card">
-      <h2 style="margin-top:0;">التعبيرات الاصطلاحية الـ 17 بالعين (Occhio)</h2>
-      <div class="idiom-grid" id="idiomsGrid"></div>
-    </div>
-    <div class="card">
-      <h3 style="margin-top:0;">نماذج السؤال المقالي</h3>
-      <p><b>الفيلم الإيطالي المفضل:</b> <span dir="ltr">Il mio film italiano preferito è <i>La vita è bella</i> perché unisce poesia, memoria e ironia.</span></p>
-      <p><b>مكان في مصر:</b> <span dir="ltr">Suggerirei di visitare Luxor e i monumenti antichi; è una città unica per la storia e mi sento molto orgoglioso/a.</span></p>
-    </div>
-  </main>
-
-  <aside class="card sidebar">
-    <div class="grid-head">
-      <strong>خريطة الأسئلة</strong>
-      <span id="gridCount" style="font-size:0.78rem;color:var(--muted);"></span>
-    </div>
-    <div class="q-grid" id="grid"></div>
-  </aside>
-</div>
-
-<script>
-const Q = [{"id": 1, "sec": "هدي - مباشر وغير مباشر", "q": "Daniele dice: \"qui fa caldo.\" - Daniele dice che ___ fa caldo.", "ar": "يقول دانييلي: \"الجو حار هنا\".", "opts": ["qui", "questo", "lì", "quello"], "ans": 0, "exp": "مع فعل القول في المضارع (dice) تبقى qui كما هي."}, {"id": 2, "sec": "هدي - مباشر وغير مباشر", "q": "Mi chiede: \"Hai cenato?\" - Mi chiede ___ ho cenato.", "ar": "سألني: \"هل تناولت العشاء؟\"", "opts": ["che", "di", "che cosa", "se"], "ans": 3, "exp": "الاستفهام المباشر الذي يُجاب بنعم أو لا يُحوّل بـ se."}, {"id": 3, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"Avrò dormito.\" - Ha detto ___.", "ar": "قال: \"سأكون قد نمت\".", "opts": ["che avrebbe dormito.", "che avrà dormito.", "avrà dormito.", "che avrò dormito."], "ans": 0, "exp": "futuro anteriore يتحول مع الماضي إلى condizionale passato."}, {"id": 4, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"Voglio questo libro\". - Ha detto ___.", "ar": "قال: \"أريد هذا الكتاب\".", "opts": ["che voglio quel libro.", "che voleva questo libro.", "che volevo il libro.", "che voleva quel libro."], "ans": 3, "exp": "voglio -> voleva و questo -> quel."}, {"id": 5, "sec": "هدي - مباشر وغير مباشر", "q": "Trasforma in discorso diretto: Disse che se lo avesse visto, gli avrebbe parlato.", "ar": "حول من غير المباشر إلى المباشر.", "opts": ["Disse: \"se lo vedessi, gli parlerei\"", "Disse: \"se vederlo, gli parlerei\"", "Disse: \"se vedesse, gli ho parlato\"", "Disse: \"se lo vedessi, parlerei gli\""], "ans": 0, "exp": "يعود الشرط إلى الصيغة المباشرة (vedessi / parlerei)."}, {"id": 6, "sec": "هدي - مباشر وغير مباشر", "q": "La mamma mi dice: \"Torna a casa presto!\"", "ar": "الأم تقول لي: \"عودي إلى المنزل مبكرًا\".", "opts": ["La mamma mi dice di tornare a casa presto.", "La mamma mi dice che torna a casa presto.", "La mamma mi dice se torna a casa presto.", "La mamma mi dice che tornare a casa presto."], "ans": 0, "exp": "الأمر المباشر يُحوّل إلى di + infinito."}, {"id": 7, "sec": "هدي - مباشر وغير مباشر", "q": "Ahmed dice (dirà): \"ho fame\".", "ar": "أحمد يقول (سيقول): \"أنا جائع\".", "opts": ["Ahmed dice che ho fame.", "Ahmed dice che aveva fame.", "Ahmed dice che ha fame.", "Ahmed dice se ha fame."], "ans": 2, "exp": "مع المضارع أو المستقبل لا يتغير زمن الفعل الداخلي."}, {"id": 8, "sec": "هدي - مباشر وغير مباشر", "q": "Mona dice: \"sono tornata\".", "ar": "منى تقول: \"لقد عدت\".", "opts": ["Mona dice che era tornata.", "Mona dice di tornare.", "Mona dice che è tornata.", "Mona dice se è tornata."], "ans": 2, "exp": "يبقى passato prossimo مع dice."}, {"id": 9, "sec": "هدي - مباشر وغير مباشر", "q": "Pietro dice: \"Avevo letto il libro\".", "ar": "بيترو يقول: \"كنت قد قرأت الكتاب\".", "opts": ["Pietro dice che avevo letto il libro.", "Pietro dice che aveva letto il libro.", "Pietro dice se aveva letto il libro.", "Pietro dice che leggeva il libro."], "ans": 1, "exp": "تعديل الشخص إلى aveva letto."}, {"id": 10, "sec": "هدي - مباشر وغير مباشر", "q": "Luca dice: \"mangerò la mela\".", "ar": "لوكا يقول: \"سآكل التفاحة\".", "opts": ["Luca dice che avrebbe mangiato la mela.", "Luca dice che mangerò la mela.", "Luca dice che mangerà la mela.", "Luca dice se mangerà la mela."], "ans": 2, "exp": "يبقى futuro semplice مع فعل قول مضارع."}, {"id": 11, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"ho caldo\".", "ar": "قال: \"أشعر بالحر\".", "opts": ["Ha detto che ha caldo.", "Ha detto che avevo caldo.", "Ha detto che aveva caldo.", "Ha detto che ho caldo."], "ans": 2, "exp": "presente -> imperfetto مع Ha detto."}, {"id": 12, "sec": "هدي - مباشر وغير مباشر", "q": "Fabio ha detto: \"avevo un cane\".", "ar": "فابيو قال: \"كان لدي كلب\".", "opts": ["Fabio ha detto che aveva un cane.", "Fabio ha detto che avevo un cane.", "Fabio ha detto che ha un cane.", "Fabio ha detto che ha avuto un cane."], "ans": 0, "exp": "يبقى imperfetto مع تعديل الضمير."}, {"id": 13, "sec": "هدي - مباشر وغير مباشر", "q": "Fabio ha detto: \"sono tornato\".", "ar": "فابيو قال: \"لقد عدت\".", "opts": ["Fabio ha detto che ero tornato.", "Fabio ha detto che era tornato.", "Fabio ha detto che è tornato.", "Fabio ha detto che aveva tornato."], "ans": 1, "exp": "passato prossimo -> trapassato prossimo."}, {"id": 14, "sec": "هدي - مباشر وغير مباشر", "q": "Maria ha detto: \"Partirò presto\".", "ar": "ماريا قالت: \"سأغادر مبكرًا\".", "opts": ["Maria ha detto che sarei partita.", "Maria ha detto che sarebbe partita presto.", "Maria ha detto che è partita presto.", "Maria ha detto che sarebbe partito presto."], "ans": 1, "exp": "futuro -> condizionale passato."}, {"id": 15, "sec": "هدي - مباشر وغير مباشر", "q": "Marco ha detto: \"Avrà finito il lavoro\".", "ar": "ماركو قال: \"سيكون قد أنهى العمل\".", "opts": ["Marco ha detto che avrebbe finito il lavoro.", "Marco ha detto che è finito il lavoro.", "Marco ha detto che ha finito il lavoro.", "Marco ha detto che avrò finito il lavoro."], "ans": 0, "exp": "futuro anteriore -> condizionale passato."}, {"id": 16, "sec": "هدي - مباشر وغير مباشر", "q": "Maria chiede a sua figlia: \"hai fame?\"", "ar": "ماريا تسأل ابنتها: \"هل أنتِ جائعة؟\"", "opts": ["Maria chiede a sua figlia se hai fame.", "Maria chiede a sua figlia se ha fame.", "Maria chiede a sua figlia che ha fame.", "Maria chiede a sua figlia di avere fame."], "ans": 1, "exp": "se + indicativo."}, {"id": 17, "sec": "هدي - مباشر وغير مباشر", "q": "Federica disse: \"oggi è il mio compleanno\".", "ar": "فيدريكا قالت: \"اليوم عيد ميلادي\".", "opts": ["Federica disse che oggi è il mio compleanno.", "Federica disse che quel giorno era il suo compleanno.", "Federica disse che quel giorno è il suo compleanno.", "Federica disse che quel giorno era il mio compleanno."], "ans": 1, "exp": "oggi -> quel giorno، è -> era، mio -> suo."}, {"id": 18, "sec": "هدي - مباشر وغير مباشر", "q": "Simone raccontava: \"ieri sono andato a una festa\".", "ar": "سيموني يحكي: \"أمس ذهبت إلى حفلة\".", "opts": ["Simone raccontava che il giorno prima era andato a una festa.", "Simone raccontava che il giorno prima sono andato a una festa.", "Simone raccontava che ieri è andato a una festa.", "Simone raccontava che quel giorno ero andato a una festa."], "ans": 0, "exp": "ieri -> il giorno prima، sono andato -> era andato."}, {"id": 19, "sec": "هدي - مباشر وغير مباشر", "q": "Disse: \"Domani andrò al mare\".", "ar": "قال: \"غدًا سأذهب إلى البحر\".", "opts": ["Disse che domani sarò andato al mare.", "Disse che il giorno dopo sarebbe andato al mare.", "Disse che il giorno dopo andrò al mare.", "Disse se domani andrò al mare."], "ans": 1, "exp": "domani -> il giorno dopo، andrò -> sarebbe andato."}, {"id": 20, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"l'ho comprato tre mesi fa\".", "ar": "قال: \"اشتريته منذ ثلاثة أشهر\".", "opts": ["Ha detto che l'ha comprato tre mesi fa.", "Ha detto che l'avevo comprato tre mesi prima.", "Ha detto che l'aveva comprato tre mesi prima.", "Ha detto che l'avevi comprato tre mesi fa."], "ans": 2, "exp": "fa -> prima مع trapassato prossimo."}, {"id": 21, "sec": "هدي - مباشر وغير مباشر", "q": "Quale frase è discorso diretto?", "ar": "أي جملة كلام مباشر؟", "opts": ["Marco ha detto che era stanco.", "Marco ha detto: \"sono stanco\".", "Marco dice di essere stanco.", "Marco dice che è stanco."], "ans": 1, "exp": "يُميّز بالنقطتين وعلامات التنصيص."}, {"id": 22, "sec": "هدي - مباشر وغير مباشر", "q": "Quale frase è discorso indiretto?", "ar": "أي جملة كلام غير مباشر؟", "opts": ["La mamma ha detto: \"studia bene\".", "La mamma ha detto che doveva studiare.", "La mamma ha detto: \"devi studiare\".", "La mamma ha detto: \"studiate bene\"."], "ans": 1, "exp": "تُربط بـ che مع تعديل الزمن."}, {"id": 23, "sec": "هدي - مباشر وغير مباشر", "q": "Quale frase è discorso indiretto?", "ar": "أي جملة كلام غير مباشر؟", "opts": ["Il ragazzo ha detto: \"vado a casa\".", "Il ragazzo ha detto: vado a casa.", "Il ragazzo ha detto che andava a casa.", "Il ragazzo ha detto \"vado a casa\"."], "ans": 2, "exp": "che andava a casa."}, {"id": 24, "sec": "هدي - مباشر وغير مباشر", "q": "Anna ha detto: \"sono felice\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Anna ha detto che era felice.", "Anna ha detto: è felice.", "Anna ha detto: \"che è felice\".", "Anna ha detto che \"sono felice\"."], "ans": 0, "exp": "sono -> era."}, {"id": 25, "sec": "هدي - مباشر وغير مباشر", "q": "Nicola dice: \"voglio uscire a cena con i miei amici\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Nicola dice: \"vuole uscire a cena con i suoi amici\".", "Nicola dice che vuole uscire a cena con i suoi amici.", "Nicola dice che vuole uscire a cena con i miei amici.", "Nicola dice che voleva uscire a cena con i suoi amici."], "ans": 1, "exp": "miei -> suoi."}, {"id": 26, "sec": "هدي - مباشر وغير مباشر", "q": "Carla dice: \"non mi piace la pasta\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Carla dice che non gli piace la pasta.", "Carla dice che non le piace la pasta.", "Carla dice: \"non le piace la pasta\".", "Carla dice che non mi piace la pasta."], "ans": 1, "exp": "ضمير المؤنث الغائب le."}, {"id": 27, "sec": "هدي - مباشر وغير مباشر", "q": "Daniele dice: \"qui fa caldo\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Daniele dice che lì fa caldo.", "Daniele dice: \"lì fa caldo\".", "Daniele dice: \"che qui fa caldo\".", "Daniele dice che qui fa caldo."], "ans": 3, "exp": "مع dice تبقى qui."}, {"id": 28, "sec": "هدي - مباشر وغير مباشر", "q": "Camillo dice: \"la mia amica è bella\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Camillo dice: \"la sua amica è bella\".", "Camillo dice che la mia amica è bella.", "Camillo dice che la tua amica è bella.", "Camillo dice che la sua amica è bella."], "ans": 3, "exp": "la mia -> la sua."}, {"id": 29, "sec": "هدي - مباشر وغير مباشر", "q": "Paola dice: \"questa è una situazione difficile da risolvere\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Paola dice che quello è una situazione difficile da risolvere.", "Paola dice che quella è una situazione difficile da risolvere.", "Paola dice: \"quella è una situazione difficile da risolvere\".", "Paola dice che questa è una situazione difficile da risolvere."], "ans": 3, "exp": "مع فعل القول في المضارع (dice) يبقى اسم الإشارة (questa) كما هو."}, {"id": 30, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"voglio questo libro\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Ha detto che volevo quel libro.", "Ha detto che voleva quel libro.", "Ha detto: voleva questo libro.", "Ha detto che voleva questo libro."], "ans": 1, "exp": "voleva quel libro."}, {"id": 31, "sec": "هدي - مباشر وغير مباشر", "q": "Gli ha ordinato: \"torna qua!\"", "ar": "حول إلى كلام غير مباشر.", "opts": ["Gli ha ordinato che tornare là.", "Gli ha ordinato: tornare là.", "Gli ha ordinato di tornare là.", "Gli ha ordinato: \"tornare qua\"."], "ans": 2, "exp": "di + infinito."}, {"id": 32, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"siamo tornati adesso\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Ha detto che erano tornati adesso.", "Ha detto che erano tornati in quel momento.", "Ha detto che tornavano in quel momento.", "Ha detto: \"erano tornati adesso\"."], "ans": 1, "exp": "adesso -> in quel momento."}, {"id": 33, "sec": "هدي - مباشر وغير مباشر", "q": "Disse: \"oggi ho cucinato la pasta\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Disse che quel giorno ha cucinato la pasta.", "Disse che oggi avevo cucinato la pasta.", "Disse che quel giorno aveva cucinato la pasta.", "Disse che il giorno prima aveva cucinato la pasta."], "ans": 2, "exp": "oggi -> quel giorno، ho cucinato -> aveva cucinato."}, {"id": 34, "sec": "هدي - مباشر وغير مباشر", "q": "Disse: \"Domani andrò al mare\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Disse il giorno prima sarei andato al mare.", "Disse che il giorno dopo sarebbe andato al mare.", "Disse domani sarebbe andato al mare.", "Disse che il giorno dopo è andato al mare."], "ans": 1, "exp": "domani -> il giorno dopo."}, {"id": 35, "sec": "هدي - مباشر وغير مباشر", "q": "Maria ha detto: \"Non sto tanto bene\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Maria ha detto che non sta tanto bene.", "Maria ha detto: \"che non sto tanto bene\".", "Maria ha detto che non stava tanto bene.", "Maria ha detto non stavo tanto bene."], "ans": 2, "exp": "sto -> stava."}, {"id": 36, "sec": "هدي - مباشر وغير مباشر", "q": "Ha detto: \"Andrò via\".", "ar": "حول إلى كلام غير مباشر.", "opts": ["Ha detto che sarebbe andato via.", "Ha detto che andrà via.", "Ha detto: \"sarebbe andato via\".", "Ha detto che andrebbe via."], "ans": 0, "exp": "andrò via -> sarebbe andato via."}, {"id": 37, "sec": "هدي - مباشر وغير مباشر", "q": "Mi ha chiesto: \"A che ora tornerai?\"", "ar": "حول إلى كلام غير مباشر.", "opts": ["Mi ha chiesto a che ora sarei tornato.", "Mi ha chiesto se sarei tornato.", "Mi ha chiesto che a che ora tornerai.", "Mi ha chiesto a che ora tornerò."], "ans": 0, "exp": "مع فعل القول في الماضي (ha chiesto) نحتفظ بأداة الاستفهام (a che ora) ونحوّل المستقبل إلى condizionale passato (sarei tornato)."}, {"id": 38, "sec": "هدي - مباشر وغير مباشر", "q": "Mi ha chiesto: \"tornerai?\"", "ar": "حول إلى كلام غير مباشر.", "opts": ["Mi ha chiesto: \"se sarei tornato\".", "Mi ha chiesto che sarei tornato.", "Mi ha chiesto se sarei tornato.", "Mi ha chiesto di tornare."], "ans": 2, "exp": "se sarei tornato."}, {"id": 39, "sec": "هوايدا - مراجعة", "q": "A Claudia non piace ballare. Non è ___ stata in una discoteca!", "ar": "لم تذهب قط.", "opts": ["mai", "ancora", "già", "sempre"], "ans": 0, "exp": "mai."}, {"id": 40, "sec": "هوايدا - مراجعة", "q": "Federico non ha ___ preso la patente.", "ar": "لم يحصل بعد.", "opts": ["ancora", "appena", "già", "sempre"], "ans": 0, "exp": "ancora."}, {"id": 41, "sec": "هوايدا - مراجعة", "q": "Ho ___ chiamato il dottore: arriva fra 30 minuti.", "ar": "اتصلت للتو.", "opts": ["mai", "ancora", "già", "più"], "ans": 2, "exp": "وفقًا لملف نموذج الدكتورين وملف إجابات شابتر 1 د/ هوايدا: الإجابة الصحيحة هي già (بالفعل)."}, {"id": 42, "sec": "هوايدا - مراجعة", "q": "Luca ha ___ detto la verità.", "ar": "دائمًا.", "opts": ["mai", "ancora", "più", "sempre"], "ans": 3, "exp": "sempre."}, {"id": 43, "sec": "هوايدا - مراجعة", "q": "Sono ___ tornata da una lunga vacanza.", "ar": "عدت للتو.", "opts": ["mai", "appena", "più", "già"], "ans": 1, "exp": "appena."}, {"id": 44, "sec": "هوايدا - مراجعة", "q": "Non ho ___ visto Luisa dopo la fine del liceo.", "ar": "لم أعد أرى.", "opts": ["più", "appena", "già", "sempre"], "ans": 0, "exp": "più."}, {"id": 45, "sec": "هوايدا - مراجعة", "q": "Vedrai che alla fine Silvia sposerà Carlo.", "ar": "وظيفة الجملة:", "opts": ["fare previsioni", "fare ipotesi", "fare progetti", "fare promesse"], "ans": 0, "exp": "توقع."}, {"id": 46, "sec": "هوايدا - مراجعة", "q": "L'anno prossimo comprerò un nuovo computer.", "ar": "وظيفة الجملة:", "opts": ["fare previsioni", "fare ipotesi", "fare progetti", "fare promesse"], "ans": 2, "exp": "تخطيط."}, {"id": 47, "sec": "هوايدا - مراجعة", "q": "Anna? Non avrà più di 20 anni.", "ar": "وظيفة الجملة:", "opts": ["fare previsioni", "fare ipotesi", "fare progetti", "fare promesse"], "ans": 1, "exp": "افتراض."}, {"id": 48, "sec": "هوايدا - مراجعة", "q": "Sarò a casa tua alle 9!", "ar": "وظيفة الجملة:", "opts": ["fare previsioni", "fare ipotesi", "fare progetti", "fare promesse"], "ans": 3, "exp": "وعد."}, {"id": 49, "sec": "هوايدا - مراجعة", "q": "Il passato prossimo di prendere (prima persona singolare):", "ar": "الماضي القريب مع io.", "opts": ["ha preso", "ho preso", "prendevo", "sono preso"], "ans": 1, "exp": "ho preso."}, {"id": 50, "sec": "هوايدا - مراجعة", "q": "Il futuro semplice di venire (prima persona singolare):", "ar": "المستقبل البسيط مع io.", "opts": ["Verrò", "Venerò", "Verrò venuto", "Verrai"], "ans": 0, "exp": "Verrò."}, {"id": 51, "sec": "هوايدا - مراجعة", "q": "Questa è la mia macchina nuova.", "ar": "وظيفة الجملة:", "opts": ["esprimere possesso", "esprimere preferenza", "parlare di progetti", "parlare dei pasti"], "ans": 0, "exp": "ملكية."}, {"id": 52, "sec": "هوايدا - مراجعة", "q": "Tua nonna è molto simpatica.", "ar": "وظيفة الجملة:", "opts": ["esprimere possesso", "esprimere preferenza", "parlare di progetti", "parlare dei pasti"], "ans": 0, "exp": "الأصل في ملف إجابات شابتر 1 د/ هوايدا هو (parlare della famiglia)، لكن ضمن اختيارات نموذج الدكتورين أقرب خيار هو esprimere possesso (التعبير عن الملكية من خلال tua)."}, {"id": 53, "sec": "هوايدا - مراجعة", "q": "A me piace di più la pasta al pomodoro.", "ar": "وظيفة الجملة:", "opts": ["esprimere possesso", "esprimere preferenza", "parlare di progetti", "parlare dei pasti"], "ans": 1, "exp": "تفضيل."}, {"id": 54, "sec": "هوايدا - مراجعة", "q": "In estate andremo in Portogallo.", "ar": "وظيفة الجملة:", "opts": ["esprimere possesso", "esprimere preferenza", "parlare di progetti", "parlare dei pasti"], "ans": 2, "exp": "مشاريع."}, {"id": 55, "sec": "هوايدا - مراجعة", "q": "Hai ragione, è proprio così.", "ar": "وظيفة الجملة:", "opts": ["ordinare al ristorante", "esprimere accordo", "esprimere disaccordo", "parlare di ricordi"], "ans": 1, "exp": "موافقة."}, {"id": 56, "sec": "هوايدا - مراجعة", "q": "Ricordo che quella sera c'era anche Gianna.", "ar": "وظيفة الجملة:", "opts": ["ordinare al ristorante", "esprimere accordo", "esprimere disaccordo", "parlare di ricordi"], "ans": 3, "exp": "ذكريات."}, {"id": 57, "sec": "هوايدا - العمل", "q": "Nel suo curriculum, Giovanni ha elencato diverse ___ professionali.", "ar": "مهارات مهنية.", "opts": ["aziende", "abilità", "occupazioni", "promozioni"], "ans": 1, "exp": "abilità."}, {"id": 58, "sec": "هوايدا - العمل", "q": "Grazie all'___ dei dati, l'azienda ha individuato i prodotti più richiesti.", "ar": "تحليل.", "opts": ["annuncio", "analisi", "artigianato", "assistenza"], "ans": 1, "exp": "analisi."}, {"id": 59, "sec": "هوايدا - العمل", "q": "Ho trovato un ___ di lavoro interessante su Internet.", "ar": "إعلان.", "opts": ["contratto", "salario", "annuncio", "congedo"], "ans": 2, "exp": "annuncio."}, {"id": 60, "sec": "هوايدا - العمل", "q": "La mia azienda offre un'assicurazione ___ privata.", "ar": "صحية.", "opts": ["professionale", "sanitaria", "tecnica", "stabile"], "ans": 1, "exp": "sanitaria."}, {"id": 61, "sec": "هوايدا - العمل", "q": "Il servizio di ___ clienti è disponibile 24 ore su 24.", "ar": "مساعدة/خدمة.", "opts": ["analisi", "assistenza", "promozione", "occupazione"], "ans": 1, "exp": "assistenza."}, {"id": 62, "sec": "هوايدا - العمل", "q": "Grazie all'___ Mario ha imparato a programmare da solo.", "ar": "تعلم ذاتي.", "opts": ["autoformazione", "disoccupazione", "assicurazione", "promozione"], "ans": 0, "exp": "autoformazione."}, {"id": 63, "sec": "هوايدا - العمل", "q": "L'___ ha deciso di aprire nuove filiali all'estero.", "ar": "شركة.", "opts": ["azienda", "competenza", "occupazione", "promozione"], "ans": 0, "exp": "azienda."}, {"id": 64, "sec": "هوايدا - العمل", "q": "Ogni lavoro richiede un certo livello di ___.", "ar": "كفاءة.", "opts": ["disoccupazione", "competenza", "assicurazione", "candidatura"], "ans": 1, "exp": "competenza."}, {"id": 65, "sec": "هوايدا - العمل", "q": "Un'___ stabile garantisce maggiore sicurezza economica.", "ar": "وظيفة.", "opts": ["occupazione", "analisi", "promozione", "artigianato"], "ans": 0, "exp": "occupazione."}, {"id": 66, "sec": "هوايدا - العمل", "q": "Dopo la chiusura dell'azienda, molti lavoratori sono finiti in ___.", "ar": "بطالة.", "opts": ["promozione", "occupazione", "disoccupazione", "competenza"], "ans": 2, "exp": "disoccupazione."}, {"id": 67, "sec": "هوايدا - العمل", "q": "Patrizia ha un ___ a tempo determinato dalla durata di un anno.", "ar": "عقد.", "opts": ["contratto", "salario", "annuncio", "congedo"], "ans": 0, "exp": "contratto."}, {"id": 68, "sec": "هوايدا - العمل", "q": "Finalmente ho ottenuto un contratto a tempo ___.", "ar": "غير محدد المدة.", "opts": ["parziale", "determinato", "indeterminato", "saltuario"], "ans": 2, "exp": "indeterminato."}, {"id": 69, "sec": "هوايدا - العمل", "q": "La ___ è un riconoscimento del valore di un dipendente.", "ar": "ترقية.", "opts": ["disoccupazione", "promozione", "assistenza", "occupazione"], "ans": 1, "exp": "promozione."}, {"id": 70, "sec": "هوايدا - العمل", "q": "Le ___ tecniche si acquisiscono attraverso lo studio e l'esperienza.", "ar": "كفاءات.", "opts": ["competenze", "aziende", "promozioni", "occupazioni"], "ans": 0, "exp": "competenze."}, {"id": 71, "sec": "هوايدا - العمل", "q": "Il lavoro ___ è ideale per chi ha altri impegni.", "ar": "دوام جزئي.", "opts": ["a tempo indeterminato", "part-time", "straordinario", "a tempo determinato"], "ans": 1, "exp": "part-time."}, {"id": 72, "sec": "هوايدا - العمل", "q": "Durante l'estate, Carlo ha svolto un lavoro ___ come cameriere.", "ar": "متقطع.", "opts": ["stabile", "permanente", "saltuario", "tecnico"], "ans": 2, "exp": "saltuario."}, {"id": 73, "sec": "هوايدا - العمل", "q": "Il lavoro su ___ richiede capacità di adattamento.", "ar": "ورديات.", "opts": ["turni", "dati", "clienti", "progetti"], "ans": 0, "exp": "turni."}, {"id": 74, "sec": "هوايدا - العمل", "q": "Martina sta cercando un lavoro con un ___ più alto.", "ar": "أجر.", "opts": ["annuncio", "salario", "contratto", "congedo"], "ans": 1, "exp": "salario."}, {"id": 75, "sec": "هوايدا - العمل", "q": "Alessio è soddisfatto perché ha ricevuto il suo primo ___.", "ar": "راتب.", "opts": ["stipendio", "annuncio", "concorso", "turno"], "ans": 0, "exp": "stipendio."}, {"id": 76, "sec": "هوايدا - العمل", "q": "Il mio contratto prevede un periodo di ___ di tre mesi.", "ar": "اختبار.", "opts": ["promozione", "prova", "lavoro", "assistenza"], "ans": 1, "exp": "prova."}, {"id": 77, "sec": "هوايدا - العمل", "q": "L'azienda ha chiesto ai dipendenti di fare due ore di ___.", "ar": "إضافي.", "opts": ["part-time", "congedo", "straordinario", "autoformazione"], "ans": 2, "exp": "straordinario."}, {"id": 78, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Non ho ______ preso la patente.", "ar": "", "opts": ["sempre", "ancora", "appena"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 1)."}, {"id": 79, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Sono ______ tornata, sono ancora stanca.", "ar": "", "opts": ["appena", "mai", "più"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 2)."}, {"id": 80, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Frase corretta:", "ar": "", "opts": ["Ha Giulia venduto macchina la sua.", "Giulia ha la sua venduto macchina.", "Giulia ha venduto la sua macchina."], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 3)."}, {"id": 81, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Sarò a casa tua alle 9!» serve per:", "ar": "", "opts": ["fare una promessa", "parlare del tempo", "esprimere possesso"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 4)."}, {"id": 82, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Anna avrà circa 20 anni» è:", "ar": "", "opts": ["un ricordo", "un’ipotesi", "un ordine"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 5)."}, {"id": 83, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il passato prossimo di prendere (io):", "ar": "", "opts": ["sono preso", "prenderò", "ho preso"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 6)."}, {"id": 84, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il futuro semplice di venire (io):", "ar": "", "opts": ["verrò", "venirò", "venivo"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 7)."}, {"id": 85, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il futuro composto di partire (io):", "ar": "", "opts": ["avrò partito", "sarò partito/a", "sarei partito/a"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 8)."}, {"id": 86, "sec": "بنك الكتاب - مراجعة وفهم", "q": "La parola estranea:", "ar": "", "opts": ["pioggia", "neve", "ombrello"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 9)."}, {"id": 87, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Che tempo fa oggi?»", "ar": "", "opts": ["Andata e ritorno.", "Brutto, molto brutto.", "Il Regionale delle 11."], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 10)."}, {"id": 88, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Il treno va direttamente a Firenze?»", "ar": "", "opts": ["No, bisogna cambiare a Bologna.", "Un caffè macchiato.", "Il 3 aprile."], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 11)."}, {"id": 89, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Per esprimere accordo dici:", "ar": "", "opts": ["Non è vero.", "Non mi piacciono.", "Hai ragione."], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 12)."}, {"id": 90, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Mentre attraversavo la strada, ______»", "ar": "", "opts": ["mi investe domani", "mi ha investito una bicicletta", "mi investirà una bicicletta"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 13)."}, {"id": 91, "sec": "بنك الكتاب - مراجعة وفهم", "q": "A dieci anni ______ le favole.", "ar": "", "opts": ["leggevo", "leggerò", "leggerei"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 14)."}, {"id": 92, "sec": "بنك الكتاب - مراجعة وفهم", "q": "«Che numero porta?» si sente:", "ar": "", "opts": ["al bar", "in tabaccheria", "in un negozio di scarpe"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 15)."}, {"id": 93, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Quando c’è stato l’aperitivo?", "ar": "", "opts": ["sabato pomeriggio", "venerdì sera", "domenica mattina"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 16)."}, {"id": 94, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il bar era vicino:", "ar": "", "opts": ["al fiume", "al mare", "alla stazione"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 17)."}, {"id": 95, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Che cosa ha ordinato?", "ar": "", "opts": ["un caffè", "un succo", "uno spritz"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 18)."}, {"id": 96, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il nuovo hobby è:", "ar": "", "opts": ["la fotografia", "la pittura", "il ballo"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 19)."}, {"id": 97, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Chi gliene parlava da tempo?", "ar": "", "opts": ["un’amica", "la nonna", "un professore"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 20)."}, {"id": 98, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Io non ho paura è di:", "ar": "", "opts": ["Umberto Eco", "Italo Calvino", "Niccolò Ammaniti"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 21)."}, {"id": 99, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il protagonista del libro è:", "ar": "", "opts": ["Marco", "Michele", "Lorenzo"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 22)."}, {"id": 100, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Il libro è stato pubblicato nel:", "ar": "", "opts": ["2001", "2010", "1989"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 23)."}, {"id": 101, "sec": "بنك الكتاب - مراجعة وفهم", "q": "Un film che fa ridere è:", "ar": "", "opts": ["drammatico", "horror", "comico"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 24)."}, {"id": 102, "sec": "بنك الكتاب - القراءة والعمل", "q": "Nel Nord la vita è più orientata:", "ar": "", "opts": ["al riposo", "all’organizzazione e all’efficienza", "alle sole tradizioni"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 25)."}, {"id": 103, "sec": "بنك الكتاب - القراءة والعمل", "q": "Nel Sud occupano uno spazio centrale:", "ar": "", "opts": ["le relazioni personali", "le fabbriche", "i musei"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 26)."}, {"id": 104, "sec": "بنك الكتاب - القراءة والعمل", "q": "«Ci vediamo venerdì, anzi, sabato»: anzi serve per:", "ar": "", "opts": ["rafforzare", "salutare", "correggere"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 27)."}, {"id": 105, "sec": "بنك الكتاب - القراءة والعمل", "q": "«Piantare in asso» significa:", "ar": "", "opts": ["piantare un albero", "abbandonare qualcuno senza preavviso", "vincere a carte"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 28)."}, {"id": 106, "sec": "بنك الكتاب - القراءة والعمل", "q": "«Sputare il rospo» significa:", "ar": "", "opts": ["confessare qualcosa", "avere paura", "arrivare tardi"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 29)."}, {"id": 107, "sec": "بنك الكتاب - القراءة والعمل", "q": "La nonna aveva trovato in giardino:", "ar": "", "opts": ["un rospo", "un gatto", "un topo morto"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 30)."}, {"id": 108, "sec": "بنك الكتاب - القراءة والعمل", "q": "Marco era laureato in:", "ar": "", "opts": ["lettere", "economia", "medicina"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 31)."}, {"id": 109, "sec": "بنك الكتاب - القراءة والعمل", "q": "Marco voleva lavorare nel settore:", "ar": "", "opts": ["marketing", "turismo", "sanità"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 32)."}, {"id": 110, "sec": "بنك الكتاب - القراءة والعمل", "q": "Il budget della campagna è stato ridotto del:", "ar": "", "opts": ["10%", "50%", "30%"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 33)."}, {"id": 111, "sec": "بنك الكتاب - القراءة والعمل", "q": "Dopo il periodo di prova, l’azienda offre un contratto:", "ar": "", "opts": ["a progetto", "a tempo indeterminato", "part-time"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 34)."}, {"id": 112, "sec": "بنك الكتاب - القراءة والعمل", "q": "Le ore di lavoro in più sono:", "ar": "", "opts": ["lo straordinario", "il congedo", "lo stipendio"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 35)."}, {"id": 113, "sec": "بنك الكتاب - القراءة والعمل", "q": "Inviare una candidatura senza annuncio è:", "ar": "", "opts": ["un’autoformazione", "un bando di concorso", "un’autocandidatura"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 36)."}, {"id": 114, "sec": "بنك الكتاب - القراءة والعمل", "q": "Il congedo parentale è per:", "ar": "", "opts": ["i pensionati", "i neogenitori", "i disoccupati"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 37)."}, {"id": 115, "sec": "بنك الكتاب - القراءة والعمل", "q": "Un contratto che dura un anno è:", "ar": "", "opts": ["a tempo determinato", "a tempo indeterminato", "saltuario per sempre"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 38)."}, {"id": 116, "sec": "بنك الكتاب - المعالم التاريخية", "q": "Il Museo Egizio si trova a:", "ar": "", "opts": ["Roma", "Milano", "Torino"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 39)."}, {"id": 117, "sec": "بنك الكتاب - المعالم التاريخية", "q": "La Galleria dei Re è illuminata da:", "ar": "", "opts": ["Dante Ferretti", "Champollion", "Sorrentino"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 40)."}, {"id": 118, "sec": "بنك الكتاب - المعالم التاريخية", "q": "Kha era:", "ar": "", "opts": ["un faraone", "un architetto", "un sacerdote"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 41)."}, {"id": 119, "sec": "بنك الكتاب - المعالم التاريخية", "q": "L’Egitto divenne provincia romana nel:", "ar": "", "opts": ["331 a.C.", "48 a.C.", "30 a.C."], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 42)."}, {"id": 120, "sec": "بنك الكتاب - المعالم التاريخية", "q": "A Roma ci sono ______ obelischi egizi.", "ar": "", "opts": ["7", "13", "20"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 43)."}, {"id": 121, "sec": "بنك الكتاب - المعالم التاريخية", "q": "La Necropoli di Shatby si trova a:", "ar": "", "opts": ["Alessandria", "Luxor", "Assuan"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 44)."}, {"id": 122, "sec": "بنك الكتاب - المعالم التاريخية", "q": "Alessandria fu fondata da:", "ar": "", "opts": ["Diocleziano", "Giulio Cesare", "Alessandro Magno"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 45)."}, {"id": 123, "sec": "بنك الكتاب - المعالم التاريخية", "q": "Le tombe di Shatby sono:", "ar": "", "opts": ["piramidi di mattoni", "scavate nella roccia", "templi di marmo"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 46)."}, {"id": 124, "sec": "بنك الكتاب - المعالم التاريخية", "q": "La Colonna di Pompeo fu eretta in onore di:", "ar": "", "opts": ["Diocleziano", "Pompeo Magno", "Alessandro Magno"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 47)."}, {"id": 125, "sec": "بنك الكتاب - المعالم التاريخية", "q": "La colonna è fatta di:", "ar": "", "opts": ["marmo bianco", "calcare", "granito rosso di Assuan"], "ans": 2, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 48)."}, {"id": 126, "sec": "بنك الكتاب - المعالم التاريخية", "q": "L’altezza complessiva è di circa:", "ar": "", "opts": ["20 metri", "26,8 metri", "40 metri"], "ans": 1, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 49)."}, {"id": 127, "sec": "بنك الكتاب - المعالم التاريخية", "q": "Il capitello è di ordine:", "ar": "", "opts": ["corinzio", "dorico", "ionico"], "ans": 0, "exp": "الإجابة الرسمية من نموذج أسئلة اللغة الإيطالية (سؤال رقم 50)."}];
-const IDIOMS = ["A occhio e croce", "Dare nell'occhio", "Occhio non vede, cuore non duole", "A quattr'occhi", "Tenere d'occhio", "In un batter d'occhio", "Costare un occhio della testa", "Aprire gli occhi a qualcuno", "Chiudere un occhio", "A occhio nudo", "Sotto gli occhi di tutti", "Non credere ai propri occhi", "Occhio per occhio, dente per dente", "Avere un occhio di riguardo", "Perdere d'occhio", "Fare l'occhiolino", "Fare gli occhi dolci"];
-let filtered = Q.slice();
-let idx = 0;
-let ans = JSON.parse(localStorage.getItem('q127_ans') || '{}');
-
-function save() { localStorage.setItem('q127_ans', JSON.stringify(ans)); }
-function toggleTheme() {
-  const html = document.documentElement;
-  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', next);
-  localStorage.setItem('q127_theme', next);
-}
-(function initTheme() {
-  const saved = localStorage.getItem('q127_theme');
-  if (saved) document.documentElement.setAttribute('data-theme', saved);
-})();
-
-function showTab(t) {
-  document.getElementById('quizTab').classList.toggle('hidden', t !== 'quiz');
-  document.getElementById('essayTab').classList.toggle('hidden', t !== 'essay');
-  document.getElementById('tabQuiz').classList.toggle('active', t === 'quiz');
-  document.getElementById('tabEssay').classList.toggle('active', t === 'essay');
-}
-
-function initFilter() {
-  const secs = ['ALL', ...new Set(Q.map(x => x.sec))];
-  document.getElementById('secFilter').innerHTML = secs.map(s => `<option value="${s}">${s === 'ALL' ? 'كل الأقسام (127)' : s}</option>`).join('');
-}
-
-function filterQ() {
-  const s = document.getElementById('secFilter').value;
-  const term = document.getElementById('search').value.trim().toLowerCase();
-  filtered = Q.filter(x => (s === 'ALL' || x.sec === s) && (!term || x.q.toLowerCase().includes(term) || x.ar.includes(term)));
-  if (!filtered.length) filtered = [Q[0]];
-  idx = 0;
-  render();
-}
-
-function choose(qid, i) { ans[qid] = i; save(); render(); }
-function prev() { if (idx > 0) { idx--; render(); } }
-function next() { if (idx < filtered.length - 1) { idx++; render(); } }
-function resetAll() { ans = {}; idx = 0; save(); document.getElementById('sumBox').classList.add('hidden'); render(); }
-
-function summary() {
-  let c = 0;
-  Q.forEach(x => { if (ans[x.id] === x.ans) c++; });
-  const pct = Math.round(c / Q.length * 100);
-  const b = document.getElementById('sumBox');
-  b.innerHTML = `<h3 style="margin-top:0;">تقرير الأداء النهائي</h3><p>الدرجة: <strong>${c} / ${Q.length}</strong> (${pct}%)</p>`;
-  b.classList.remove('hidden');
-  b.scrollIntoView({ behavior: 'smooth' });
-}
-
-function render() {
-  const x = filtered[idx];
-  const chosen = ans[x.id];
-  const answered = Object.keys(ans).length;
-  let correct = 0;
-  Q.forEach(q => { if (ans[q.id] === q.ans) correct++; });
-  const acc = answered ? Math.round(correct / answered * 100) : 0;
-
-  document.getElementById('kpis').innerHTML = `
-    <div class="kpi"><div class="label">إجمالي الأسئلة</div><div class="val">${Q.length}</div></div>
-    <div class="kpi"><div class="label">تمت إجابتها</div><div class="val">${answered}</div></div>
-    <div class="kpi"><div class="label">الإجابات الصحيحة</div><div class="val" style="color:var(--ok-text);">${correct}</div></div>
-    <div class="kpi"><div class="label">نسبة الدقة</div><div class="val" style="color:var(--accent);">${acc}%</div></div>
-  `;
-  document.getElementById('prog').style.width = `${Math.round(answered / Q.length * 100)}%`;
-
-  const keys = ['A', 'B', 'C', 'D'];
-  document.getElementById('qBox').innerHTML = `
-    <div class="meta">
-      <span class="pill">${x.sec}</span>
-      <span style="font-size:0.84rem;color:var(--muted);">سؤال ${idx + 1} من ${filtered.length} • رقم #${x.id}</span>
-    </div>
-    <div class="q-text">${x.q}</div>
-    <div class="q-ar">${x.ar}</div>
-    <div class="opts">
-      ${x.opts.map((o, i) => {
-        let cls = 'opt';
-        if (chosen !== undefined) {
-          if (i === x.ans) cls += ' ok';
-          else if (i === chosen) cls += ' bad';
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>امتحان علم النقوش (150 سؤال اختيار من متعدد)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
         }
-        return `<button class="${cls}" onclick="choose(${x.id}, ${i})"><span class="key">${keys[i]}</span><span>${o}</span></button>`;
-      }).join('')}
+      }
+    }
+  </script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ltr-term {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
+    /* Smooth card transition */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+    /* Circular progress */
+    .circular-chart {
+      display: block;
+      max-width: 180px;
+      max-height: 180px;
+    }
+    .circle-bg {
+      fill: none;
+      stroke-width: 3.2;
+    }
+    .circle {
+      fill: none;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      transition: stroke-dasharray 0.8s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-right group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">امتحان علم النقوش</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">150 سؤال اختيار من متعدد</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Timer Pill (shown during exam) -->
+        <div id="header-timer" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 cursor-pointer select-none" onclick="toggleTimerVisibility()" title="إخفاء/إظهار المؤقت">
+          <svg class="w-4 h-4 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="timer-text" class="ltr-term tabular-nums">00:00</span>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors border border-slate-200 dark:border-slate-700" aria-label="تبديل المظهر">
+          <!-- Sun Icon -->
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon Icon -->
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
     </div>
-    ${chosen !== undefined ? `<div class="exp"><b>التفسير:</b> ${x.exp}</div>` : ''}
-  `;
+  </header>
 
-  document.getElementById('gridCount').textContent = `${filtered.length} سؤال`;
-  document.getElementById('grid').innerHTML = filtered.map((q, i) => {
-    const a = ans[q.id];
-    let cls = i === idx ? 'current' : '';
-    if (a !== undefined) cls += (a === q.ans ? ' done-ok' : ' done-bad');
-    return `<button class="${cls}" onclick="idx=${i};render();" title="#${q.id}">${q.id}</button>`;
-  }).join('');
-}
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-document.getElementById('idiomsGrid').innerHTML = IDIOMS.map((it, i) => `
-  <div class="idiom-card">
-    <div style="font-size:0.75rem;color:var(--muted);">#${i + 1}</div>
-    <div class="it">${it}</div>
-    <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">تعبير اصطلاحي مرتبط بالعين — راجع معناه المجازي واستخدامه في سياق الجملة.</div>
-  </div>
-`).join('');
+    <!-- ==================== 1. DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="space-y-6 animate-fade-slide">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-700 via-brand-600 to-indigo-600 text-white p-6 sm:p-8 shadow-xl shadow-brand-600/15">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold">
+              📚 الكتاب ص 100-143 + مذكرتا د. نجلاء (م1، م2)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug">
+              اختبر معلوماتك في علم النقوش
+            </h2>
+            <p class="text-brand-100 text-sm sm:text-base leading-relaxed">
+              منصة تفاعلية شاملة تضم جميع الأسئلة الـ 150 بنظام الاختيار من متعدد مع التصحيح الفوري أو وضع الاختبار، وبيان مصدر كل سؤال.
+            </p>
+          </div>
+          <!-- Quick Stats -->
+          <div class="grid grid-cols-3 gap-3 shrink-0">
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/10">
+              <div class="text-xl sm:text-2xl font-extrabold">150</div>
+              <div class="text-[11px] sm:text-xs text-brand-100">سؤال</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/10">
+              <div class="text-xl sm:text-2xl font-extrabold">8</div>
+              <div class="text-[11px] sm:text-xs text-brand-100">أقسام</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-3 sm:p-4 text-center border border-white/10">
+              <div id="best-score-badge" class="text-xl sm:text-2xl font-extrabold">--%</div>
+              <div class="text-[11px] sm:text-xs text-brand-100">أعلى درجة</div>
+            </div>
+          </div>
+        </div>
+        <!-- Decorative circles -->
+        <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-1/3 -top-16 w-40 h-40 rounded-full bg-indigo-400/20 blur-2xl pointer-events-none"></div>
+      </div>
 
-document.addEventListener('keydown', (e) => {
-  if (document.getElementById('quizTab').classList.contains('hidden')) return;
-  if (e.key === 'ArrowLeft') next();
-  if (e.key === 'ArrowRight') prev();
-  const map = { a: 0, b: 1, c: 2, d: 3 };
-  const k = e.key.toLowerCase();
-  if (k in map && filtered[idx]) choose(filtered[idx].id, map[k]);
-});
+      <!-- Exam Settings Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <h3 class="font-bold text-base sm:text-lg mb-4 flex items-center gap-2 text-slate-800 dark:text-slate-100">
+          <svg class="w-5 h-5 text-brand-600 dark:text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          إعدادات الاختبار
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Mode Toggle -->
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div>
+              <div class="font-semibold text-sm text-slate-800 dark:text-slate-100">التصحيح الفوري</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">إظهار الإجابة والمصدر فور الاختيار</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="opt-instant" type="checkbox" checked class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+            </label>
+          </div>
+          <!-- Shuffle Questions -->
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div>
+              <div class="font-semibold text-sm text-slate-800 dark:text-slate-100">خلط ترتيب الأسئلة</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">عرض الأسئلة بترتيب عشوائي</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="opt-shuffle-q" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+            </label>
+          </div>
+          <!-- Shuffle Options -->
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
+            <div>
+              <div class="font-semibold text-sm text-slate-800 dark:text-slate-100">خلط الاختيارات</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">تغيير ترتيب (أ، ب، ج، د) عشوائيًا</div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="opt-shuffle-o" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+            </label>
+          </div>
+        </div>
+      </div>
 
-initFilter();
-render();
-</script>
+      <!-- Quick Start Exams -->
+      <div>
+        <h3 class="font-bold text-base sm:text-lg mb-3 text-slate-800 dark:text-slate-100">الاختبارات السريعة</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="startExam('all')" class="text-right group p-5 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-lg shadow-brand-600/20 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="p-2 rounded-xl bg-white/15">🎯</span>
+              <span class="text-xs font-bold bg-white/20 px-2.5 py-1 rounded-full">150 سؤال</span>
+            </div>
+            <div class="font-bold text-lg mb-1">الامتحان الشامل</div>
+            <div class="text-xs text-brand-100">جميع أقسام الكتاب والمذكرتين</div>
+          </button>
+
+          <button onclick="startExam('random50')" class="text-right group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-400 dark:hover:border-brand-500 hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="p-2 rounded-xl bg-amber-50 dark:bg-amber-900/30">⚡</span>
+              <span class="text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded-full">50 سؤال</span>
+            </div>
+            <div class="font-bold text-lg mb-1 text-slate-900 dark:text-white">امتحان عشوائي مكثف</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">50 سؤالًا مختارة عشوائيًا من المنهج</div>
+          </button>
+
+          <button onclick="startExam('random30')" class="text-right group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-400 dark:hover:border-brand-500 hover:-translate-y-0.5 transition-all">
+            <div class="flex items-center justify-between mb-3">
+              <span class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30">🚀</span>
+              <span class="text-xs font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-full">30 سؤال</span>
+            </div>
+            <div class="font-bold text-lg mb-1 text-slate-900 dark:text-white">امتحان عشوائي سريع</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">مراجعة سريعة بـ 30 سؤالًا عشوائيًا</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sections Grid -->
+      <div>
+        <h3 class="font-bold text-base sm:text-lg mb-3 text-slate-800 dark:text-slate-100">التدريب حسب القسم (8 أقسام)</h3>
+        <div id="sections-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. EXAM VIEW ==================== -->
+    <section id="view-exam" class="hidden space-y-5 animate-fade-slide">
+      <!-- Top Bar: Title + Progress -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-2.5">
+            <button onclick="confirmExit()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors" title="العودة للرئيسية">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+            </button>
+            <div>
+              <h2 id="exam-title" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">الامتحان الشامل</h2>
+              <p id="exam-mode-label" class="text-xs text-brand-600 dark:text-brand-400 font-semibold">وضع التصحيح الفوري</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleGridDrawer()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+              الأسئلة
+            </button>
+            <button onclick="finishExam()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
+              إنهاء الامتحان
+            </button>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span id="q-counter">سؤال 1 من 150</span>
+            <span id="answered-counter">تمت الإجابة على 0</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-l from-brand-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 1%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Question Card + Navigation Panel -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Question Card -->
+        <div class="lg:col-span-8 space-y-4">
+          <div id="question-card" class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm animate-fade-slide">
+            <!-- Section badge & Question Number -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <span id="q-section-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-bold">
+                القسم
+              </span>
+              <span id="q-original-num" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+                سؤال رقم #1
+              </span>
+            </div>
+
+            <!-- Question Text -->
+            <h3 id="q-text" class="text-lg sm:text-xl font-bold leading-relaxed text-slate-900 dark:text-white mb-6">
+              ...
+            </h3>
+
+            <!-- Options -->
+            <div id="q-options" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Feedback / Source Box -->
+            <div id="q-feedback" class="hidden mt-5 p-4 rounded-xl border text-sm flex flex-wrap items-center justify-between gap-2">
+              <div id="q-feedback-text" class="font-bold flex items-center gap-2"></div>
+              <div id="q-source-badge" class="px-3 py-1 rounded-lg bg-white/80 dark:bg-slate-900/60 text-xs font-bold border border-current/20"></div>
+            </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <div class="flex items-center justify-between gap-3">
+            <button id="btn-prev" onclick="prevQuestion()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              السابق
+            </button>
+
+            <button id="btn-next" onclick="nextQuestion()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 disabled:opacity-40 transition-all">
+              التالي
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Grid Navigator (Desktop Sidebar) -->
+        <aside id="nav-panel" class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-24">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100">لوحة الأسئلة</h4>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>صحيح</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>خطأ</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-brand-500"></span>مجاب</span>
+            </div>
+          </div>
+          <div id="question-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 max-h-[60vh] overflow-y-auto p-1">
+            <!-- Populated by JS -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Mobile Grid Modal -->
+    <div id="mobile-grid-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-slate-900 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 border border-slate-200 dark:border-slate-800 max-h-[80vh] flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="font-bold text-base text-slate-900 dark:text-white">لوحة التنقل بين الأسئلة</h4>
+          <button onclick="toggleGridDrawer()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="mobile-question-grid" class="grid grid-cols-6 gap-2 overflow-y-auto p-1 flex-1"></div>
+      </div>
+    </div>
+
+    <!-- Custom Confirm Modal (No alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-lg text-slate-900 dark:text-white mb-1">تأكيد</h3>
+          <p id="confirm-msg" class="text-sm text-slate-500 dark:text-slate-400">هل أنت متأكد من المغادرة؟</p>
+        </div>
+        <div class="flex items-center gap-3 pt-2">
+          <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold text-sm text-slate-700 dark:text-slate-200 transition-colors">إلغاء</button>
+          <button id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 font-bold text-sm text-white transition-colors">نعم، متابعة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. RESULTS VIEW ==================== -->
+    <section id="view-results" class="hidden space-y-6 animate-fade-slide">
+      <!-- Summary Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <!-- Circular Progress -->
+          <div class="relative shrink-0">
+            <svg viewBox="0 0 36 36" class="circular-chart w-36 h-36 sm:w-44 sm:h-44">
+              <path class="circle-bg stroke-slate-200 dark:stroke-slate-800"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="result-circle" class="circle stroke-brand-600" stroke-dasharray="0, 100"
+                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="result-percent" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">0%</span>
+              <span id="result-grade-label" class="text-xs font-bold text-brand-600 dark:text-brand-400">ممتاز</span>
+            </div>
+          </div>
+
+          <!-- Stats & Actions -->
+          <div class="flex-1 text-center md:text-right space-y-4 w-full">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-1">انتهى الاختبار!</h2>
+              <p id="result-subtitle" class="text-sm text-slate-500 dark:text-slate-400">إليك ملخص أدائك في الامتحان</p>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50">
+                <div id="res-correct" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">صحيحة</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50">
+                <div id="res-wrong" class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">0</div>
+                <div class="text-xs font-bold text-rose-700 dark:text-rose-300">خاطئة</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                <div id="res-unanswered" class="text-2xl font-extrabold text-slate-600 dark:text-slate-300">0</div>
+                <div class="text-xs font-bold text-slate-500 dark:text-slate-400">غير مجاب</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-1">
+              <button id="btn-retry-wrong" onclick="retryWrongAnswers()" class="hidden px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition-colors">
+                إعادة الأخطاء فقط
+              </button>
+              <button onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition-colors">
+                العودة للرئيسية
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Filters & List -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-bold text-lg text-slate-900 dark:text-white">مراجعة الإجابات</h3>
+          <div class="flex items-center gap-2 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+            <button onclick="filterReview('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white transition-colors">الكل</button>
+            <button onclick="filterReview('wrong')" id="filter-wrong" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الخاطئة فقط</button>
+            <button onclick="filterReview('correct')" id="filter-correct" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">الصحيحة فقط</button>
+          </div>
+        </div>
+        <div id="review-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-400 dark:text-slate-500 border-t border-slate-200/70 dark:border-slate-800/70">
+    امتحان علم النقوش الإلكتروني — 150 سؤال اختيار من متعدد وفق نموذج الإجابة الرسمي
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ---------- Sections Definition ----------
+    const SECTIONS = [
+      { id: 1, title: 'أولًا: علم النقوش وأنواعه', range: 'ص 100-110', from: 1, to: 30, icon: '🏛️' },
+      { id: 2, title: 'ثانيًا: الباليوجرافي والأقواس والأرقام', range: 'ص 111-117', from: 31, to: 48, icon: '✍️' },
+      { id: 3, title: 'ثالثًا: حجر رشيد', range: 'ص 120-130', from: 49, to: 83, icon: '🪨' },
+      { id: 4, title: 'رابعًا: نقوش يونانية ذات أهمية تاريخية', range: 'ص 131-135', from: 84, to: 97, icon: '📜' },
+      { id: 5, title: 'خامسًا: النقوش الجنائزية والتكريمية', range: 'ص 136-138', from: 98, to: 104, icon: '⚱️' },
+      { id: 6, title: 'سادسًا: تأريخ النقوش', range: 'ص 138-142', from: 105, to: 112, icon: '⏳' },
+      { id: 7, title: 'سابعًا: تصنيف النقوش - الفصل الثالث', range: 'مذكرة م2', from: 113, to: 135, icon: '🗂️' },
+      { id: 8, title: 'ثامنًا: التكريسات', range: 'مذكرة م1', from: 136, to: 150, icon: '🪔' },
+    ];
+
+    // ---------- Complete 150 Questions Dataset ----------
+    // ans: 0=أ, 1=ب, 2=ج, 3=د
+    const QUESTIONS = [
+      // Section 1: 1-30
+      { id: 1, sec: 1, q: 'المواد التي تُقسّم النقوش على أساسها هي:', opts: ['الخشب والعظم والزجاج', 'الشمع والحبر والورق', 'البردي والجلد والقماش', 'الطين والحجر والمعدن'], ans: 3, src: 'ص 100' },
+      { id: 2, sec: 1, q: 'أقدم النقوش المدونة هي النقوش:', opts: ['الإغريقية', 'المسمارية', 'اللاتينية', 'الهيروغليفية'], ans: 1, src: 'ص 100' },
+      { id: 3, sec: 1, q: 'استعملت النقوش الهيروغليفية في مصر للنصوص:', opts: ['التذكارية على الحجر والجدران', 'العسكرية على المعادن', 'المدرسية على ألواح الشمع', 'التجارية على أوراق البردي'], ans: 0, src: 'ص 100' },
+      { id: 4, sec: 1, q: 'الاختصاصي بدراسة أوراق البردي يُسمى:', opts: ['Ceramics', 'Epigraphist', 'Papyrologist', 'Ostraca'], ans: 2, src: 'ص 101' },
+      { id: 5, sec: 1, q: 'ما يُكتب على العملة يدخل في اختصاص:', opts: ['دارس النقوش', 'دارس العمارة', 'دارس البردي', 'دارس العملة'], ans: 3, src: 'ص 101' },
+      { id: 6, sec: 1, q: 'المقصود بـ Ostraca:', opts: ['الشقافات', 'الألواح الخشبية', 'لفائف المومياوات', 'المسلات'], ans: 0, src: 'ص 101' },
+      { id: 7, sec: 1, q: 'يعود تاريخ حجر تيماء المكتوب بالآرامية إلى القرن:', opts: ['التاسع ق.م', 'الأول م', 'الثالث ق.م', 'السادس ق.م'], ans: 3, src: 'ص 101' },
+      { id: 8, sec: 1, q: 'بدأ اهتمام المؤرخين بالنقوش بداية من:', opts: ['ديودور الصقلي', 'كليمنت السكندري', 'بوليبيوس', 'هيرودوت'], ans: 3, src: 'ص 102' },
+      { id: 9, sec: 1, q: 'تجدد الاهتمام بالنقوش وبلغ ذروته في:', opts: ['عصر النهضة', 'العصر الروماني', 'العصر البطلمي', 'العصر البيزنطي'], ans: 0, src: 'ص 102' },
+      { id: 10, sec: 1, q: 'استعان توكيديدس وبوليبيوس بالنقوش باعتبارها:', opts: ['نصوصا أدبية شعرية', 'تمارين مدرسية للكتابة', 'سجلات سياسية واقتصادية', 'زخارف فنية للمعابد'], ans: 2, src: 'ص 102' },
+      { id: 11, sec: 1, q: 'تمتد فترة الكتابة الأرضية (العتيقة) تقريبا:', opts: ['480 - 323 ق.م', '750 - 480 ق.م', '323 - 30 ق.م', '1200 - 900 ق.م'], ans: 1, src: 'ص 103' },
+      { id: 12, sec: 1, q: 'تميزت الحروف في الكتابة العتيقة بأنها:', opts: ['متشابكة ومركبة مع بعضها', 'هندسية دقيقة ومنتظمة', 'زاوية خشنة غير منتظمة', 'مستديرة تنحني لأحد الجوانب'], ans: 2, src: 'ص 103' },
+      { id: 13, sec: 1, q: 'طريقة الكتابة التي يتبادل فيها اتجاه السطور تُسمى:', opts: ['Palaeography', 'Lacuna', 'Bustrophedon', 'Epigraphy'], ans: 2, src: 'ص 103' },
+      { id: 14, sec: 1, q: 'الأبجدية التي ظهرت في الفترة الكلاسيكية هي:', opts: ['القبطية', 'الأيونية القياسية', 'السينائية', 'الديموطيقية'], ans: 1, src: 'ص 103' },
+      { id: 15, sec: 1, q: 'من مميزات نقوش الفترة البطلمية (القرن الرابع ق.م):', opts: ['اختلاط اتجاه الكتابة', 'ضبط المسافات بين الأسطر', 'خشونة الحروف وزواياها', 'تشوه أشكال الحروف'], ans: 1, src: 'ص 103' },
+      { id: 16, sec: 1, q: 'في العصر الروماني أصبحت الحروف بارزة الزوايا في القرن:', opts: ['الخامس الميلادي', 'الثالث الميلادي', 'الأول الميلادي', 'الثاني الميلادي'], ans: 1, src: 'ص 104' },
+      { id: 17, sec: 1, q: 'فك رموز اللغة المصرية القديمة هو العالم:', opts: ['شامبليون', 'بانكس', 'توماس يونج', 'أوجست بوك'], ans: 0, src: 'ص 104' },
+      { id: 18, sec: 1, q: 'أول مجموعات نقشية إغريقية معروفة جمعتها:', opts: ['أكاديمية برلين', 'المتحف البريطاني', 'الجمعية الآسيوية بباريس', 'المجمع المصري'], ans: 0, src: 'ص 104' },
+      { id: 19, sec: 1, q: 'أشرف على Corpus Inscriptionum Graecarum العالم:', opts: ['Joseph Marcel', 'Etienne Bernand', 'Stephen Watson', 'August Boeckh'], ans: 3, src: 'ص 104' },
+      { id: 20, sec: 1, q: 'من تصنيف نقوش جزيرة فيلاي النقوش المحفورة على المسلات والقواعد والهياكل:', opts: ['جدارية', 'تذكارية', 'جنائزية', 'إهدائية'], ans: 3, src: 'ص 106' },
+      { id: 21, sec: 1, q: 'أكثر أنواع نقوش فيلاي عددًا هي النقوش:', opts: ['الجدارية', 'الإهدائية', 'التذكارية', 'القانونية'], ans: 0, src: 'ص 106' },
+      { id: 22, sec: 1, q: 'أشهر النقوش اللاتينية المذكورة:', opts: ['مرسوم منف', 'مرسوم كانوب', 'نقش بهستون', 'نقش مآثر أغسطس'], ans: 3, src: 'ص 107' },
+      { id: 23, sec: 1, q: 'نقش بهستون مكتوب باللغات:', opts: ['اللاتينية واليونانية والآرامية', 'الأكادية والعيلامية والفارسية القديمة', 'السومرية والحيثية والأوغاريتية', 'الهيروغليفية والديموطيقية واليونانية'], ans: 1, src: 'ص 107' },
+      { id: 24, sec: 1, q: 'تكمن أهمية النقوش مقارنة بأحكام المؤرخين في أنها:', opts: ['أطول وأكثر أدبية', 'مكتوبة بعد الأحداث بقرون', 'سجلات معاصرة للأحداث', 'تعبر عن رأي المؤرخ'], ans: 2, src: 'ص 107' },
+      { id: 25, sec: 1, q: 'القلم المعدني المدبب للكتابة على الشمع يسمى:', opts: ['rasura', 'diptycha', 'stilus', 'codex'], ans: 2, src: 'ص 108' },
+      { id: 26, sec: 1, q: 'الوثيقة المكونة من لوحين موصول أحدهما بالآخر تُعرف بـ:', opts: ['codex', 'Facti', 'Ostraca', 'diptycha'], ans: 3, src: 'ص 108' },
+      { id: 27, sec: 1, q: 'المواد الأكثر صلابة التي نادرًا ما نُقشت عليها النصوص المصرية:', opts: ['الخشب', 'الرخام', 'الحجر الرملي', 'الحجر الجيري'], ans: 1, src: 'ص 109' },
+      { id: 28, sec: 1, q: 'واجب دارس النقوش أن يقدم النقش:', opts: ['كما يراه المؤرخ', 'مترجما دون أي تعليق', 'في صورة أدبية مختصرة', 'في أحسن صورة محتملة'], ans: 3, src: 'ص 110' },
+      { id: 29, sec: 1, q: 'استمر نشر سلسلة Inscriptiones Graecae ابتداء من عام:', opts: ['1873', '1815', '1952', '1877'], ans: 0, src: 'ص 105' },
+      { id: 30, sec: 1, q: 'أعفى مرسوم مسلة فيلة من بعض الالتزامات:', opts: ['كهنة إيزيس', 'صيارفة أثينا', 'كهنة بتاح', 'جنود الفرسان'], ans: 0, src: 'ص 109' },
+
+      // Section 2: 31-48
+      { id: 31, sec: 2, q: 'أخذت الكتابة الإغريقية تسير من اليسار إلى اليمين بعد:', opts: ['323 ق.م', '196 ق.م', '750 ق.م', '500 ق.م'], ans: 3, src: 'ص 111-112' },
+      { id: 32, sec: 2, q: 'عند كتابة النقش في سطور متصلة نضع عند بداية كل سطر خامس:', opts: ['نقطة أسفل الحرف', 'خطا أفقيًا', 'خطين رأسيين', 'خطا رأسيًا واحدًا'], ans: 2, src: 'ص 112' },
+      { id: 33, sec: 2, q: 'الأقواس القائمة [ ] تضم حروفًا:', opts: ['كانت موجودة ثم فقدت', 'زائدة كررها الكاتب', 'أكملها الناشر لاختصار', 'أزالها الكاتب عمدًا'], ans: 0, src: 'ص 112' },
+      { id: 34, sec: 2, q: 'الأقواس المستديرة ( ) تُستخدم في:', opts: ['تصحيح خطأ الحفار', 'إكمال الكلمة المختصرة', 'حذف الحروف المكررة', 'بيان الكشط المتعمد'], ans: 1, src: 'ص 112' },
+      { id: 35, sec: 2, q: 'الأقواس ذات الزوايا < > تضم حروفًا:', opts: ['كررها الكاتب مرتين', 'كشطها الكاتب عمدًا', 'تتسع لها مسافة بيضاء', 'تركها الحفار سهوا'], ans: 3, src: 'ص 113' },
+      { id: 36, sec: 2, q: 'الأقواس الخطافية { } تُستخدم للحروف:', opts: ['غير الواضحة', 'المختصرة', 'الزائدة أو المكررة', 'المفقودة تماما'], ans: 2, src: 'ص 113' },
+      { id: 37, sec: 2, q: 'القوسان المزدوجان [[ ]] يدلان على حروف:', opts: ['اختصرها الكاتب', 'لم تكتب أصلا', 'أضافها الناشر من عنده', 'يُعتقد أنها أزيلت'], ans: 3, src: 'ص 113' },
+      { id: 38, sec: 2, q: 'عملية الكشط المتعمد للنقش تسمى:', opts: ['lacuna', 'codex', 'rasura', 'stilus'], ans: 2, src: 'ص 113' },
+      { id: 39, sec: 2, q: 'الحرف غير الكامل الذي تتفق آثاره مع قراءته يوضع تحته:', opts: ['نقطة', 'قوس زاوي', 'خطان رأسيان', 'حرف v مائل'], ans: 0, src: 'ص 113' },
+      { id: 40, sec: 2, q: 'المسافة الخالية التي تتسع لأربعة حروف يشار إليها بـ:', opts: ['[[4]]', '{4}', 'vvvv', '<4>'], ans: 2, src: 'ص 114' },
+      { id: 41, sec: 2, q: 'علم الباليوجرافي هو علم دراسة:', opts: ['أوراق البردي فقط', 'العملات القديمة', 'الأحجار الكريمة', 'الكتابة القديمة'], ans: 3, src: 'ص 114' },
+      { id: 42, sec: 2, q: 'اللغة الرسمية في مصر في العصر البطلمي:', opts: ['القبطية', 'الإغريقية', 'اللاتينية', 'الديموطيقية'], ans: 1, src: 'ص 114' },
+      { id: 43, sec: 2, q: 'صدر قرار تعريب الدواوين المصرية في عهد عبد الملك بن مروان عام:', opts: ['969 م', '750 م', '705 م', '641 م'], ans: 2, src: 'ص 115' },
+      { id: 44, sec: 2, q: 'حسب جدول الكتاب الحرف κ يساوي:', opts: ['20', '30', '40', '10'], ans: 2, src: 'ص 115' },
+      { id: 45, sec: 2, q: 'حسب جدول الكتاب الحرف ρ يساوي:', opts: ['200', '100', '300', '400'], ans: 1, src: 'ص 115' },
+      { id: 46, sec: 2, q: "حسب جدول الكسور بالكتاب، η' يساوي:", opts: ['1/2', '1/16', '1/4', '1/8'], ans: 2, src: 'ص 116' },
+      { id: 47, sec: 2, q: "حسب جدول الكسور بالكتاب، λβ' يساوي:", opts: ['1/8', '1/32', '1/4', '1/16'], ans: 1, src: 'ص 116' },
+      { id: 48, sec: 2, q: 'حسب جدول الكتاب الحرف Ϡ يساوي:', opts: ['900', '800', '700', '600'], ans: 1, src: 'ص 115' },
+
+      // Section 3: 49-83
+      { id: 49, sec: 3, q: 'عُثر على حجر رشيد في منتصف شهر:', opts: ['يوليو 1799', 'فبراير 1802', 'سبتمبر 1799', 'أبريل 1801'], ans: 0, src: 'ص 120' },
+      { id: 50, sec: 3, q: 'كانت الفرقة التي عثرت على الحجر بقيادة الضابط:', opts: ['نابليون', 'بوتشار', 'Dague', 'مينو'], ans: 1, src: 'ص 120' },
+      { id: 51, sec: 3, q: 'يرجع تاريخ حجر رشيد إلى عام:', opts: ['196 ق.م', '238 ق.م', '303 ق.م', '217 ق.م'], ans: 0, src: 'ص 120' },
+      { id: 52, sec: 3, q: 'يرجح العلماء أن الحجر أقيم أصلا في معبد مدينة:', opts: ['سايس', 'طيبة', 'كانوب', 'منف'], ans: 0, src: 'ص 121' },
+      { id: 53, sec: 3, q: 'أول معلومات عن الحجر نُشرت في سبتمبر 1799 في:', opts: ['جريدة الحملة الفرنسية', 'كتاب وصف مصر', 'سجلات المتحف البريطاني', 'مجلة الجمعية الآسيوية'], ans: 0, src: 'ص 121' },
+      { id: 54, sec: 3, q: 'المعاهدة التي نصت على تسليم الآثار للإنجليز كانت سنة:', opts: ['1802', '1815', '1799', '1801'], ans: 3, src: 'ص 122' },
+      { id: 55, sec: 3, q: 'انتهى المطاف بحجر رشيد في أواخر 1802 في:', opts: ['المتحف البريطاني', 'المجمع المصري', 'جامعة كامبردج', 'متحف اللوفر'], ans: 0, src: 'ص 122' },
+      { id: 56, sec: 3, q: 'تمكن من قراءة النص اليوناني في لندن في أبريل 1802:', opts: ['ستيفن واتسون', 'كليمنت السكندري', 'جون أكربلاد', 'توماس يونج'], ans: 0, src: 'ص 122' },
+      { id: 57, sec: 3, q: 'حجر رشيد لوح غير منتظم من:', opts: ['البازلت الأسود', 'الحجر الرملي', 'الرخام الأبيض', 'الحجر الجيري'], ans: 0, src: 'ص 122' },
+      { id: 58, sec: 3, q: 'من نسخ مرسوم رشيد التي عُثر عليها لوح:', opts: ['كانوب (أبو قير)', 'فيلة (أسوان)', 'كوم أمبو', 'دمنهور (النوبارية)'], ans: 3, src: 'ص 123' },
+      { id: 59, sec: 3, q: 'عدد سطور النص الهيروغليفي على لوح النوبارية:', opts: ['31 سطرًا', '26 سطرًا', '54 سطرا', '5 سطور'], ans: 0, src: 'ص 123' },
+      { id: 60, sec: 3, q: 'ولد شامبليون سنة 1790 في:', opts: ['فيجاك', 'باريس', 'ليون', 'دورست'], ans: 0, src: 'ص 123' },
+      { id: 61, sec: 3, q: 'الاسم الملكي الوارد على حجر رشيد من الاسمين هو:', opts: ['بطلميوس وكليوباترا', 'كليوباترا فقط', 'بطلميوس فقط', 'أرسينوي وبرنيكي'], ans: 2, src: 'ص 123' },
+      { id: 62, sec: 3, q: 'اعتقد العلماء قبل شامبليون أن العلامة الهيروغليفية:', opts: ['رقمية تستخدم للحساب', 'رمزية تعبر عن معنى كامل', 'صوتية تمثل حرفًا واحدًا', 'زخرفية بلا أي معنى'], ans: 1, src: 'ص 124' },
+      { id: 63, sec: 3, q: 'المؤرخ الذي قال إن الصقر يرمز لكل ما يحدث بسرعة:', opts: ['بوليبيوس', 'كليمنت السكندري', 'ديودور الصقلي', 'حورابولو'], ans: 2, src: 'ص 124' },
+      { id: 64, sec: 3, q: 'من أسباب نجاح شامبليون إتقانه للغة:', opts: ['الأكادية', 'اللاتينية', 'القبطية', 'السومرية'], ans: 2, src: 'ص 124' },
+      { id: 65, sec: 3, q: 'أول دراسة لحجر رشيد قام بها:', opts: ['جون أكربلاد', 'بانكس', 'سلفستر دي ساسي', 'توماس يونج'], ans: 2, src: 'ص 124' },
+      { id: 66, sec: 3, q: 'العالم السويدي الذي درس الحجر وقرأ أسماء مثل أرسينوي وبرينكي:', opts: ['بوتشار', 'يونج', 'دي ساسي', 'أكربلاد'], ans: 3, src: 'ص 125' },
+      { id: 67, sec: 3, q: 'توصل إلى أن بعض علامات الديموطيقي صوتية وبعضها رمزية:', opts: ['دي ساسي', 'واتسون', 'توماس يونج', 'بانكس'], ans: 2, src: 'ص 125' },
+      { id: 68, sec: 3, q: 'نقل الرحالة J. Bankes مسلة صغيرة من:', opts: ['معبد السرابيوم', 'معبد إيزيس بفيلة', 'معبد أبي سمبل', 'معبد بتاح بمنف'], ans: 1, src: 'ص 125' },
+      { id: 69, sec: 3, q: 'صدر مرسوم كانوب في عهد بطلميوس الثالث عام:', opts: ['238 ق.م', '217 ق.م', '196 ق.م', '246 ق.م'], ans: 0, src: 'ص 126' },
+      { id: 70, sec: 3, q: 'صدر مرسوم رشيد في السنة التاسعة من حكم:', opts: ['بطلميوس الرابع', 'بطلميوس الخامس', 'بطلميوس الثامن', 'بطلميوس الثالث'], ans: 1, src: 'ص 126' },
+      { id: 71, sec: 3, q: 'انتصر المصريون في معركة رفح عام:', opts: ['196 ق.م', '217 ق.م', '168 ق.م', '238 ق.م'], ans: 1, src: 'ص 126' },
+      { id: 72, sec: 3, q: 'اجتمع كهنة مرسوم منف تحت رعاية الإله:', opts: ['سرابيس', 'آمون', 'بتاح', 'سوخوس'], ans: 2, src: 'ص 126' },
+      { id: 73, sec: 3, q: 'كان مقر ثوار الدلتا الرئيسي:', opts: ['ليكوبوليس', 'كوم أمبو', 'طيبة', 'سايس'], ans: 0, src: 'ص 127' },
+      { id: 74, sec: 3, q: 'اجتمع الكهنة في منف وحرروا المرسوم يوم 27 مارس سنة:', opts: ['196 ق.م', '197 ق.م', '238 ق.م', '180 ق.م'], ans: 0, src: 'ص 128' },
+      { id: 75, sec: 3, q: 'نقوش حجر رشيد من الناحية اللغوية:', opts: ['ثلاثية اللغة', 'أحادية اللغة', 'رباعية اللغة', 'ثنائية اللغة'], ans: 3, src: 'ص 128' },
+      { id: 76, sec: 3, q: 'الملك الذي حفر النقش الكبير على صخرة بهستون:', opts: ['داريوس الأول', 'ابسماتيك الثاني', 'بطلميوس الأول', 'رمسيس الثاني'], ans: 0, src: 'ص 128' },
+      { id: 77, sec: 3, q: 'يتكون النص اليوناني على حجر رشيد من:', opts: ['26 سطرا', '72 سطرا', '31 سطرًا', '54 سطرا'], ans: 3, src: 'ص 129' },
+      { id: 78, sec: 3, q: 'عرف المصريون القدماء الكتابة حوالي عام:', opts: ['1378 ق.م', '2240 ق.م', '700 ق.م', '3400 ق.م'], ans: 3, src: 'ص 129' },
+      { id: 79, sec: 3, q: 'كلمة «هيروغليفية» الإغريقية تعني:', opts: ['لغة الملوك', 'الكتابة الشعبية', 'الرسم القديم', 'النقش المقدس'], ans: 3, src: 'ص 129' },
+      { id: 80, sec: 3, q: 'المرحلة المسماة بالكلاسيكية من اللغة المصرية هي:', opts: ['الديموطيقية', 'المصري القديم', 'المصري المتوسط', 'المصري المتأخر'], ans: 2, src: 'ص 129' },
+      { id: 81, sec: 3, q: 'أطلق تسمية «ديموطيقية»، أي شعبية:', opts: ['ديودور الصقلي', 'هيرودوت', 'توكيديدس', 'كليمنت السكندري'], ans: 1, src: 'ص 130' },
+      { id: 82, sec: 3, q: 'كتبت القبطية بحروف إغريقية مضافًا إليها:', opts: ['تسعة أحرف لاتينية', 'ثلاثة أحرف مصرية', 'خمسة أحرف عربية', 'سبعة أحرف مصرية'], ans: 3, src: 'ص 130' },
+      { id: 83, sec: 3, q: 'قتل أهل الإسكندرية الأوصياء على بطلميوس الخامس في فترة اتسمت بـ:', opts: ['اضطراب داخلي وثورات وطنية', 'صدور مرسوم كانوب', 'استقرار واتساع خارجي', 'انتصار المصريين في رفح'], ans: 0, src: 'ص 127' },
+
+      // Section 4: 84-97
+      { id: 84, sec: 4, q: 'لوحات تأسيس السرابيوم ترجع إلى عهد:', opts: ['بطلميوس الثالث', 'بطلميوس الأول', 'بطلميوس الثاني', 'بطلميوس الخامس'], ans: 0, src: 'ص 131' },
+      { id: 85, sec: 4, q: 'كتبت ألواح تأسيس السرابيوم باللغتين:', opts: ['اليونانية واللاتينية', 'اللاتينية والقبطية', 'اليونانية والمصرية القديمة', 'المصرية والآرامية'], ans: 2, src: 'ص 131' },
+      { id: 86, sec: 4, q: 'في نص تأسيس السرابيوم، كُرّس المعبد والحرم لـ:', opts: ['بتاح وآمون', 'زيوس وأثينا', 'سرابيس وإيزيس', 'أبوللون وأرتميس'], ans: 2, src: 'ص 132' },
+      { id: 87, sec: 4, q: 'نقش ساق تمثال رمسيس الثاني محفور في:', opts: ['منف', 'أبي سمبل', 'إليفانتين', 'الكرنك'], ans: 1, src: 'ص 132' },
+      { id: 88, sec: 4, q: 'يؤرخ نقش أبي سمبل بعهد الفرعون:', opts: ['أماسيس', 'ابسماتيك الأول', 'رمسيس الثاني', 'ابسماتيك الثاني'], ans: 3, src: 'ص 132' },
+      { id: 89, sec: 4, q: 'قاد القوات اليونانية في حملة النوبة:', opts: ['ثيوكليس', 'بوتشار', 'أماسيس', 'أريستومين'], ans: 0, src: 'ص 132' },
+      { id: 90, sec: 4, q: 'ترجع أهمية نقش أبي سمبل إلى أنه:', opts: ['أول نقش لاتيني عُثر عليه في النوبة', 'أطول مرسوم بطلمي باللغة المصرية', 'أقدم قائمة ضرائب لحلف ديلوس', 'أقدم أثر كتابي لليونانيين بصعيد مصر'], ans: 3, src: 'ص 132' },
+      { id: 91, sec: 4, q: 'النقش الموجود بين صخور الأكروبوليس يحمل:', opts: ['قوائم ضريبة أعضاء حلف ديلوس', 'قرارين بخصوص الحملة الصقلية', 'تكاليف إنشاء البوابة الكبرى', 'قائمة بيع أثاث الكيبياديس'], ans: 0, src: 'ص 134' },
+      { id: 92, sec: 4, q: 'من بنود القوائم الحسابية لمعبد البارثينون مكافأة المثال:', opts: ['ميرون', 'براكسيتيليس', 'ليسيبوس', 'فيدياس'], ans: 3, src: 'ص 134' },
+      { id: 93, sec: 4, q: 'تقارير الخزانة المالية في أثينا تضم قروضا خلال:', opts: ['الحروب البونية', 'الحروب الفارسية', 'حروب طروادة', 'الحروب البيلوبونيسية'], ans: 3, src: 'ص 134' },
+      { id: 94, sec: 4, q: 'قدم أهل إسبرطة قربان المقعد ثلاثي الأرجل للإله أبوللون في:', opts: ['إبيداوروس', 'ديلوس', 'دلفي', 'أولمبيا'], ans: 2, src: 'ص 134' },
+      { id: 95, sec: 4, q: 'فُكت رموز الكتابة الخطية B عام:', opts: ['1902', '1873', '1822', '1952'], ans: 3, src: 'ص 135' },
+      { id: 96, sec: 4, q: 'النصب الجنائزي للزوجة الشابة «ثرميون» أقامه:', opts: ['ابنها أوديموس', 'والدها فيلونيكي', 'أخوها ديونيسيوس', 'زوجها سيمالوس'], ans: 3, src: 'ص 135' },
+      { id: 97, sec: 4, q: '«ليساندري» في النص الرثائي من كارانيس:', opts: ['ابنة توفيت قبل الزواج', 'أم فقدت ابنها', 'زوجة توفيت بعد الزواج', 'كاهنة للربة أثينا'], ans: 0, src: 'ص 135' },
+
+      // Section 5: 98-104
+      { id: 98, sec: 5, q: 'التفسير الأكثر منطقية لقلة نقوش المسنين الجنائزية هو:', opts: ['قلة من كانوا يبلغون سنا متقدمة', 'تحريم القانون ذكر أعمارهم', 'دفنهم دائما خارج مصر', 'استخدام البردي بدل الحجر لهم'], ans: 0, src: 'ص 136' },
+      { id: 99, sec: 5, q: 'جمع «النقوش الشعرية» Inscriptions métriques:', opts: ['W.J. Bankes', 'August Boeckh', 'Joseph Marcel', 'E. Bernand'], ans: 3, src: 'ص 136' },
+      { id: 100, sec: 5, q: 'كلمة ΧΑΙΡΕ في السياق الجنائزي تعني:', opts: ['كرم الشعب', 'الحظ السعيد', 'الوداع أو سلام عليك', 'هنا يرقد المتوفى'], ans: 2, src: 'ص 137' },
+      { id: 101, sec: 5, q: 'عبارة ΟΥΔΕΙΣ ΑΘΑΝΑΤΟΣ تعني:', opts: ['قف أيها المسافر', 'لا تحزن أبدًا', 'لا أحد خالد', 'ذكراه خالدة'], ans: 2, src: 'ص 137' },
+      { id: 102, sec: 5, q: 'تبدأ النقوش التكريمية الإغريقية دائما بـ:', opts: ['ΥΠΕΡ', 'ΧΑΙΡΕ', 'Ο ΔΗΜΟΣ', 'ΑΓΑΘΗΙ ΤΥΧΗΙ'], ans: 3, src: 'ص 138' },
+      { id: 103, sec: 5, q: 'كلمة ΕΤΙΜΗΣΕΝ تعني:', opts: ['أقام', 'كرس', 'رقد', 'كرم'], ans: 3, src: 'ص 138' },
+      { id: 104, sec: 5, q: 'عبارة ΑΡΕΤΗΣ ΕΝΕΚΕΝ تعني:', opts: ['تخليدا للمتوفى', 'من أجل الفضيلة', 'بناءً على نبوءة', 'من أجل السلامة'], ans: 1, src: 'ص 138' },
+
+      // Section 6: 105-112
+      { id: 105, sec: 6, q: 'المتخصص في علم النقوش يسمى:', opts: ['Epigraphist', 'Palaeography', 'Papyrologist', 'Hellenist'], ans: 0, src: 'ص 139' },
+      { id: 106, sec: 6, q: 'دُمِّرت مدينة أولينثوس على يد:', opts: ['الإسكندر الأكبر', 'فيليب الثاني المقدوني', 'داريوس الأول', 'بطلميوس الأول'], ans: 1, src: 'ص 139' },
+      { id: 107, sec: 6, q: 'المدينة التي أعيد تأسيسها في نفس موقعها بعد تدميرها، كمثال:', opts: ['أولينثوس', 'كورنثة', 'إسبرطة', 'أثينا'], ans: 1, src: 'ص 140' },
+      { id: 108, sec: 6, q: 'حُرمت شواهد القبور الغالية (Reliefs) في أثينا منذ:', opts: ['312 ق.م', '196 ق.م', '480 ق.م', '132 ق.م'], ans: 0, src: 'ص 140' },
+      { id: 109, sec: 6, q: 'النقوش مجهولة الموقع الأصلي تدرج تحت:', opts: ['Tituli Honorarii', 'Fragmenta incerta', 'Varia', 'Tituli originis incertae'], ans: 3, src: 'ص 141' },
+      { id: 110, sec: 6, q: 'المثال المذكور لنقش يؤرخ بمعرفة فترة ازدهار العبادة:', opts: ['عبادة ميثراس', 'عبادة إيزيس', 'عبادة سرابيس', 'عبادة أبوللون'], ans: 0, src: 'ص 141' },
+      { id: 111, sec: 6, q: 'المعيار الثالث في تاريخ النقوش هو:', opts: ['محتويات النقش ومضمونه', 'لون الحجر', 'منطقة النقش', 'خاصية الأثر'], ans: 0, src: 'ص 141' },
+      { id: 112, sec: 6, q: 'من وسائل التأريخ بمضمون النقش:', opts: ['مكان حفظه بالمتحف', 'نوع أدوات الحفار', 'وزن الحجر المنقوش', 'سنة حكم الملك أو الإمبراطور'], ans: 3, src: 'ص 142' },
+
+      // Section 7: 113-135
+      { id: 113, sec: 7, q: 'النقوش التي يصعب تحديد نوعها لكونها مبتورة قد تصنف تحت:', opts: ['Tituli Honorarii', 'Catalogues', 'Varia', 'Demes'], ans: 2, src: 'م2 ص 2' },
+      { id: 114, sec: 7, q: 'تفهرس شواهد القبور عادةً:', opts: ['حسب طول النقش', 'زمنيا حسب تاريخ النصب', 'حسب نوع الحجر', 'أبجديا حسب اسم المتوفى'], ans: 3, src: 'م2 ص 2' },
+      { id: 115, sec: 7, q: 'أكبر مجموعات النقوش الخاصة هي:', opts: ['نقوش حدود الملكية', 'النقوش الجنائزية', 'عقود الممتلكات', 'التعاويذ واللعنات'], ans: 1, src: 'م2 ص 2' },
+      { id: 116, sec: 7, q: 'من النقوش العامة:', opts: ['التعاويذ واللعنات', 'المعاهدات وسجلات الخزانة', 'الوصايا وتحرير العبيد', 'عقود الرهن والتنازل'], ans: 1, src: 'م2 ص 2' },
+      { id: 117, sec: 7, q: 'من النقوش الخاصة:', opts: ['تكريم من سقطوا في الحرب', 'الوصايا وتحرير العبيد', 'الحسابات المالية للدولة', 'القرارات والمعاهدات'], ans: 1, src: 'م2 ص 2' },
+      { id: 118, sec: 7, q: 'عُثر في معبد أسكليبيوس بإبيداوروس على نصوص عن:', opts: ['تشريعات الديمقراطية', 'العقاقير الطبية', 'مرتبات الصيارفة', 'الحملة الصقلية'], ans: 1, src: 'م2 ص 2' },
+      { id: 119, sec: 7, q: 'كانت كثرة الإهداءات في دلفي بسبب:', opts: ['كونه مكانا للمدافن', 'كونه مركز التشريع الأثيني', 'أهميته السياسية والعالمية', 'كثرة المحاجر حوله'], ans: 2, src: 'م2 ص 2' },
+      { id: 120, sec: 7, q: 'مركز الحياة المدنية ومكان نشر التشريعات الأثينية:', opts: ['إبيداوروس', 'الأجورا', 'معبد دلفي', 'الأكروبوليس'], ans: 1, src: 'م2 ص 2' },
+      { id: 121, sec: 7, q: 'من وسائل التسجيل المؤقتة عند الأثينيين:', opts: ['قواعد التماثيل', 'المسلات الحجرية', 'اللوحات البرونزية', 'الألواح المطلية بالأبيض'], ans: 3, src: 'م2 ص 3' },
+      { id: 122, sec: 7, q: 'تبدأ قرارات المجلس والجمعية العمومية عادةً بعبارة:', opts: ['تذكر اسم المتوفى', 'تشير إلى الهيئة التي أصدرته', 'تلعن من يخالف القرار', 'تدعو المارة للتوقف'], ans: 1, src: 'م2 ص 3' },
+      { id: 123, sec: 7, q: 'قوائم جرد خزائن المعابد كانت تمثل:', opts: ['ما يسلمه الصيارفة لخلفائهم', 'ما ينفقه الأفراد على القبور', 'أسماء المكرمين من المدينة', 'أسماء العبيد المعتقين'], ans: 0, src: 'م2 ص 3' },
+      { id: 124, sec: 7, q: 'القرارات التكريمية تسمى باللاتينية:', opts: ['Tituli originis incertae', 'Corpus Inscriptionum', 'Tituli Honorarii', 'Fragmenta incerta'], ans: 2, src: 'م2 ص 3' },
+      { id: 125, sec: 7, q: 'إقامة تمثال لمن خدم المدينة كانت مظهرا دائما في:', opts: ['العصر الموكيني', 'العصر العتيق', 'العصرين الهيلينستي والروماني', 'القرن الخامس ق.م'], ans: 2, src: 'م2 ص 3' },
+      { id: 126, sec: 7, q: 'يرجع أصل كلمة «جرافيتي» إلى الفعل اليوناني:', opts: ['τιμάω', 'χαίρω', 'γράφω', 'κεῖμαι'], ans: 2, src: 'م2 ص 4' },
+      { id: 127, sec: 7, q: 'استخدم مصطلح «الجرافيتي» بمعناه الحديث أول مرة عام:', opts: ['1815', '1851', '1952', '1873'], ans: 1, src: 'م2 ص 4' },
+      { id: 128, sec: 7, q: 'أبسط أنواع النقوش الجنائزية ما يسجل:', opts: ['قائمة بممتلكاته', 'حوارًا مع المسافر', 'اسم المتوفى فقط', 'سردا شعريا طويلا'], ans: 2, src: 'م2 ص 4' },
+      { id: 129, sec: 7, q: 'عبارة ΕΝΘΑΔΕ ΚΕΙΤΑΙ تعني:', opts: ['الحظ السعيد', 'هنا يرقد', 'لا أحد خالد', 'وداعا'], ans: 1, src: 'م2 ص 4' },
+      { id: 130, sec: 7, q: 'ظهرت الأسماء مع المناظر الجنائزية فوق:', opts: ['المسلات وأسوار المعابد', 'العملات والأختام', 'ألواح الشمع', 'Stelae وأحجار lekythoi'], ans: 3, src: 'م2 ص 4' },
+      { id: 131, sec: 7, q: 'اللقب البطولي الشائع في وصف المتوفى:', opts: ['βασιλεύς', 'τέμενος', 'δῆμος', 'ἥρως'], ans: 3, src: 'م2 ص 5' },
+      { id: 132, sec: 7, q: 'شاعت عبارة «أ قد أقام قبرًا إلى ب» خاصة في:', opts: ['العصر الروماني وآسيا الصغرى', 'العصر العتيق وأثينا', 'العصر البطلمي وصعيد مصر', 'العصر الموكيني وكريت'], ans: 0, src: 'م2 ص 5' },
+      { id: 133, sec: 7, q: 'عُثر على العديد من نقوش العتق عند معبد:', opts: ['أبي سمبل', 'إبيداوروس', 'السرابيوم', 'دلفي'], ans: 3, src: 'م2 ص 5' },
+      { id: 134, sec: 7, q: 'العتق المشروط ببقاء العبد في خدمة سيده حتى وفاته مثاله في جزيرة:', opts: ['فيلة', 'كوس', 'كريت', 'ديلوس'], ans: 1, src: 'م2 ص 5' },
+      { id: 135, sec: 7, q: 'العتق عن طريق الإهداء إلى الآلهة كان:', opts: ['عنقا مجانيًا دائما', 'إجراء قانونيا صوريًا', 'تكريما لسيد العبد فقط', 'قرارًا من الجمعية العمومية'], ans: 1, src: 'م2 ص 5' },
+
+      // Section 8: 136-150
+      { id: 136, sec: 8, q: 'عُثر على معظم التكريسات ضمن أنقاض:', opts: ['المقابر الملكية', 'المنازل والأسواق', 'الحصون والأسوار', 'المعابد والهياكل'], ans: 3, src: 'م1 ص 2' },
+      { id: 137, sec: 8, q: 'التكريس طلبًا للعناية بأبي المكرس كان للإله:', opts: ['سوخوس', 'مين', 'بان', 'أبوللون'], ans: 3, src: 'م1 ص 2' },
+      { id: 138, sec: 8, q: 'كرس للإلهين حربوقراطيس وبان طلبًا لـ:', opts: ['الحفاظ على العمل', 'إحسان الملك', 'السلامة والصحة', 'الملاحة الجيدة'], ans: 2, src: 'م1 ص 2' },
+      { id: 139, sec: 8, q: '«بان» في المذكرة يوصف بأنه:', opts: ['حامي التجارة', 'راعي المسافرين', 'رب العدالة', 'إله المحاجر'], ans: 1, src: 'م1 ص 2' },
+      { id: 140, sec: 8, q: 'أهدت سيدة منحة لإيزيس ومين جلبًا للحظ لمدينتها:', opts: ['أمبوس', 'الإسكندرية', 'كوبتس / كوبتوس', 'ناوكراتيس'], ans: 2, src: 'م1 ص 2' },
+      { id: 141, sec: 8, q: 'أهدت مدينة ناوكراتيس تمثالا لكاهن الإلهة:', opts: ['ليتو', 'أثينا', 'إيزيس', 'أفروديت'], ans: 1, src: 'م1 ص 2' },
+      { id: 142, sec: 8, q: 'قدم المشاة والفرسان تكريسًا لـ «حرور» وأبوللون في إقليم:', opts: ['كوبتوس', 'الفيوم', 'أمبوس', 'طيبة'], ans: 2, src: 'م1 ص 2' },
+      { id: 143, sec: 8, q: 'التكريس للإله بريماريس كان استجابة لنبوءة الإله:', opts: ['أبوللون', 'سوخوس', 'سرابيس', 'بتاح'], ans: 2, src: 'م1 ص 2' },
+      { id: 144, sec: 8, q: 'قدم تجار تكريسًا لإيزيس طلبا لـ:', opts: ['الملاحة الجيدة', 'الشفاء من المرض', 'النصر في الحرب', 'العناية بالأبناء'], ans: 0, src: 'م1 ص 2' },
+      { id: 145, sec: 8, q: 'معبد حامية التجارة (إيزيس / أفروديت) كان برأس:', opts: ['كانوب', 'زيفيريوم', 'لوخياس', 'سونيون'], ans: 1, src: 'م1 ص 2' },
+      { id: 146, sec: 8, q: 'قدم أحد عمال المحاجر منحة لـ «زيوس سيرابيس» طلبا:', opts: ['لعتق أبنائه', 'للحظ السعيد لمدينته', 'للحفاظ على عمله', 'لسلامة الملك'], ans: 2, src: 'م1 ص 2' },
+      { id: 147, sec: 8, q: 'وضعت تماثيل الأسود أمام المعبد بغرض:', opts: ['الحماية', 'الزينة الجنائزية', 'تكريم التجار', 'التأريخ'], ans: 0, src: 'م1 ص 3' },
+      { id: 148, sec: 8, q: 'مصطلح Temenos يعني:', opts: ['مائدة القرابين', 'حرم المعبد', 'قاعدة التمثال', 'سلم المعبد'], ans: 1, src: 'م1 ص 3' },
+      { id: 149, sec: 8, q: 'من الأشياء المكرسة المذكورة خصلة شعر:', opts: ['ثرميون', 'أرسينوي', 'برنيكي', 'كليوباترا'], ans: 2, src: 'م1 ص 3' },
+      { id: 150, sec: 8, q: 'صيغة البروتوكول الملكي في بداية التكريس تكون:', opts: ['Acc مع ΕΙΣ', 'Dat مع ΥΠΟ', 'ΥΠΕΡ مع Gen', 'ΕΝ مع Dat'], ans: 2, src: 'م1 ص 3' },
+    ];
+    // Fix minor typo in Q140 option label to match PDF exactly
+    QUESTIONS[139].opts[2] = 'كوبتوس';
+
+    const ARABIC_LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+    // ---------- App State ----------
+    let state = {
+      examQuestions: [],   // [{ ...question, displayOpts: [{text, origIdx}] }]
+      answers: {},         // questionIndex -> selected origIdx
+      currentIndex: 0,
+      instantMode: true,
+      examTitle: '',
+      timerSeconds: 0,
+      timerInterval: null,
+      timerHidden: false,
+      lastWrongQuestions: [],
+    };
+
+    // ---------- Initialization ----------
+    function init() {
+      // Load theme
+      const savedTheme = localStorage.getItem('epigraphy_theme') || 'light';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      updateBestScoreUI();
+      renderSectionsGrid();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      localStorage.setItem('epigraphy_theme', isDark ? 'dark' : 'light');
+    }
+
+    function updateBestScoreUI() {
+      const best = localStorage.getItem('epigraphy_best_score');
+      const el = document.getElementById('best-score-badge');
+      el.textContent = best !== null ? `${best}%` : '--%';
+    }
+
+    function renderSectionsGrid() {
+      const grid = document.getElementById('sections-grid');
+      grid.innerHTML = SECTIONS.map(s => {
+        const count = s.to - s.from + 1;
+        return `
+          <button onclick="startExam('section', ${s.id})" class="text-right p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-400 dark:hover:border-brand-500 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-2xl">${s.icon}</span>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${count} سؤال</span>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-900 dark:text-white leading-snug mb-1">${s.title}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">${s.range} (س ${s.from}–${s.to})</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ---------- Helpers ----------
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function switchView(viewId) {
+      ['view-dashboard', 'view-exam', 'view-results'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- Timer ----------
+    function startTimer() {
+      stopTimer();
+      state.timerSeconds = 0;
+      const timerEl = document.getElementById('header-timer');
+      timerEl.classList.remove('hidden');
+      timerEl.classList.add('flex');
+      document.getElementById('timer-text').textContent = '00:00';
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        if (!state.timerHidden) {
+          const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+          const s = String(state.timerSeconds % 60).padStart(2, '0');
+          document.getElementById('timer-text').textContent = `${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      const timerEl = document.getElementById('header-timer');
+      timerEl.classList.add('hidden');
+      timerEl.classList.remove('flex');
+    }
+
+    function toggleTimerVisibility() {
+      state.timerHidden = !state.timerHidden;
+      const txt = document.getElementById('timer-text');
+      if (state.timerHidden) {
+        txt.textContent = '••:••';
+      } else {
+        const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+        const s = String(state.timerSeconds % 60).padStart(2, '0');
+        txt.textContent = `${m}:${s}`;
+      }
+    }
+
+    // ---------- Start Exam ----------
+    function startExam(type, sectionId = null, customList = null) {
+      state.instantMode = document.getElementById('opt-instant').checked;
+      const shuffleQ = document.getElementById('opt-shuffle-q').checked;
+      const shuffleO = document.getElementById('opt-shuffle-o').checked;
+
+      let selected = [];
+      if (customList) {
+        selected = [...customList];
+        state.examTitle = 'إعادة الأسئلة الخاطئة';
+      } else if (type === 'all') {
+        selected = [...QUESTIONS];
+        state.examTitle = 'الامتحان الشامل (150 سؤال)';
+      } else if (type === 'random50') {
+        selected = shuffleArray(QUESTIONS).slice(0, 50);
+        state.examTitle = 'امتحان عشوائي (50 سؤال)';
+      } else if (type === 'random30') {
+        selected = shuffleArray(QUESTIONS).slice(0, 30);
+        state.examTitle = 'امتحان عشوائي (30 سؤال)';
+      } else if (type === 'section') {
+        const sec = SECTIONS.find(s => s.id === sectionId);
+        selected = QUESTIONS.filter(q => q.sec === sectionId);
+        state.examTitle = sec.title;
+      }
+
+      if (shuffleQ && type !== 'random30' && type !== 'random50') {
+        selected = shuffleArray(selected);
+      }
+
+      state.examQuestions = selected.map(q => {
+        let displayOpts = q.opts.map((text, origIdx) => ({ text, origIdx }));
+        if (shuffleO) displayOpts = shuffleArray(displayOpts);
+        return { ...q, displayOpts };
+      });
+
+      state.answers = {};
+      state.currentIndex = 0;
+
+      document.getElementById('exam-title').textContent = state.examTitle;
+      document.getElementById('exam-mode-label').textContent = state.instantMode
+        ? 'وضع التصحيح الفوري'
+        : 'وضع الاختبار (النتيجة في النهاية)';
+
+      startTimer();
+      switchView('view-exam');
+      renderQuestion();
+      renderGrids();
+    }
+
+    // ---------- Render Question ----------
+    function renderQuestion() {
+      const q = state.examQuestions[state.currentIndex];
+      const total = state.examQuestions.length;
+      const sec = SECTIONS.find(s => s.id === q.sec);
+      const userAns = state.answers[state.currentIndex];
+      const isAnswered = userAns !== undefined;
+
+      // Update counters & progress
+      document.getElementById('q-counter').textContent = `سؤال ${state.currentIndex + 1} من ${total}`;
+      const answeredCount = Object.keys(state.answers).length;
+      document.getElementById('answered-counter').textContent = `تمت الإجابة على ${answeredCount}`;
+      document.getElementById('progress-bar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+      // Section & text
+      document.getElementById('q-section-badge').textContent = sec ? sec.title : '';
+      document.getElementById('q-original-num').textContent = `سؤال #${q.id}`;
+      document.getElementById('q-text').textContent = q.q;
+
+      // Options
+      const optsContainer = document.getElementById('q-options');
+      optsContainer.innerHTML = q.displayOpts.map((opt, idx) => {
+        let classes = 'border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/50 hover:border-brand-400 dark:hover:border-brand-500 text-slate-800 dark:text-slate-100';
+        let letterClasses = 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+
+        if (state.instantMode && isAnswered) {
+          if (opt.origIdx === q.ans) {
+            classes = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/25 text-emerald-900 dark:text-emerald-100';
+            letterClasses = 'bg-emerald-500 text-white border-emerald-500';
+          } else if (opt.origIdx === userAns) {
+            classes = 'border-rose-500 bg-rose-50 dark:bg-rose-900/25 text-rose-900 dark:text-rose-100';
+            letterClasses = 'bg-rose-500 text-white border-rose-500';
+          } else {
+            classes = 'border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/20 text-slate-400 dark:text-slate-500 opacity-75';
+          }
+        } else if (!state.instantMode && userAns === opt.origIdx) {
+          classes = 'border-brand-600 bg-brand-50 dark:bg-brand-900/30 text-brand-900 dark:text-brand-100 ring-1 ring-brand-500';
+          letterClasses = 'bg-brand-600 text-white border-brand-600';
+        }
+
+        const disabledAttr = (state.instantMode && isAnswered) ? 'disabled' : '';
+        return `
+          <button onclick="selectOption(${opt.origIdx})" ${disabledAttr}
+            class="w-full text-right p-3.5 sm:p-4 rounded-xl border-2 transition-all flex items-center gap-3.5 ${classes} ${disabledAttr ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}">
+            <span class="w-8 h-8 rounded-lg border shrink-0 flex items-center justify-center font-bold text-sm ${letterClasses}">
+              ${ARABIC_LETTERS[idx]}
+            </span>
+            <span class="font-semibold text-sm sm:text-base leading-snug">${opt.text}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Feedback box
+      const fb = document.getElementById('q-feedback');
+      const fbText = document.getElementById('q-feedback-text');
+      const srcBadge = document.getElementById('q-source-badge');
+
+      if (state.instantMode && isAnswered) {
+        const isCorrect = userAns === q.ans;
+        fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'dark:bg-emerald-900/25', 'dark:border-emerald-800', 'dark:text-emerald-300', 'bg-rose-50', 'border-rose-300', 'text-rose-800', 'dark:bg-rose-900/25', 'dark:border-rose-800', 'dark:text-rose-300');
+        if (isCorrect) {
+          fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-800', 'dark:bg-emerald-900/25', 'dark:border-emerald-800', 'dark:text-emerald-300');
+          fbText.innerHTML = '✅ إجابة صحيحة! أحسنت';
+        } else {
+          fb.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-800', 'dark:bg-rose-900/25', 'dark:border-rose-800', 'dark:text-rose-300');
+          const correctText = q.opts[q.ans];
+          fbText.innerHTML = `❌ إجابة خاطئة — الصحيح: <span class="underline">${correctText}</span>`;
+        }
+        srcBadge.textContent = `المصدر: ${q.src}`;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      // Prev / Next buttons
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      const btnNext = document.getElementById('btn-next');
+      if (state.currentIndex === total - 1) {
+        btnNext.innerHTML = 'إنهاء الامتحان';
+        btnNext.onclick = finishExam;
+      } else {
+        btnNext.innerHTML = `التالي <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>`;
+        btnNext.onclick = nextQuestion;
+      }
+    }
+
+    function selectOption(origIdx) {
+      state.answers[state.currentIndex] = origIdx;
+      renderQuestion();
+      renderGrids();
+    }
+
+    function prevQuestion() {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+        renderGrids();
+      }
+    }
+
+    function nextQuestion() {
+      if (state.currentIndex < state.examQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+        renderGrids();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      state.currentIndex = idx;
+      renderQuestion();
+      renderGrids();
+      document.getElementById('mobile-grid-modal').classList.add('hidden');
+    }
+
+    function renderGrids() {
+      const html = state.examQuestions.map((q, idx) => {
+        const userAns = state.answers[idx];
+        const isCurrent = idx === state.currentIndex;
+        let style = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent';
+
+        if (userAns !== undefined) {
+          if (state.instantMode) {
+            style = userAns === q.ans
+              ? 'bg-emerald-500 text-white border-emerald-500'
+              : 'bg-rose-500 text-white border-rose-500';
+          } else {
+            style = 'bg-brand-600 text-white border-brand-600';
+          }
+        }
+        if (isCurrent) {
+          style += ' ring-2 ring-offset-2 ring-brand-500 dark:ring-offset-slate-900';
+        }
+        return `<button onclick="jumpToQuestion(${idx})" class="h-9 rounded-lg text-xs font-bold border transition-all ${style}">${idx + 1}</button>`;
+      }).join('');
+
+      document.getElementById('question-grid').innerHTML = html;
+      document.getElementById('mobile-question-grid').innerHTML = html;
+    }
+
+    function toggleGridDrawer() {
+      document.getElementById('mobile-grid-modal').classList.toggle('hidden');
+    }
+
+    // ---------- Custom Confirm Modal ----------
+    function openConfirmModal(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onOk();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmExit() {
+      openConfirmModal('العودة للرئيسية', 'هل تريد مغادرة الامتحان الحالي؟ سيتم فقدان التقدم غير المحفوظ.', goHome);
+    }
+
+    function goHome() {
+      stopTimer();
+      updateBestScoreUI();
+      switchView('view-dashboard');
+    }
+
+    // ---------- Results ----------
+    function finishExam() {
+      stopTimer();
+      const total = state.examQuestions.length;
+      let correct = 0, wrong = 0, unanswered = 0;
+      state.lastWrongQuestions = [];
+
+      state.examQuestions.forEach((q, idx) => {
+        const ua = state.answers[idx];
+        if (ua === undefined) {
+          unanswered++;
+          state.lastWrongQuestions.push(QUESTIONS.find(item => item.id === q.id));
+        } else if (ua === q.ans) {
+          correct++;
+        } else {
+          wrong++;
+          state.lastWrongQuestions.push(QUESTIONS.find(item => item.id === q.id));
+        }
+      });
+
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      // Save best score for full exam or generally
+      const prevBest = Number(localStorage.getItem('epigraphy_best_score') || 0);
+      if (pct > prevBest) {
+        localStorage.setItem('epigraphy_best_score', pct);
+      }
+
+      document.getElementById('result-percent').textContent = `${pct}%`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-unanswered').textContent = unanswered;
+
+      const gradeEl = document.getElementById('result-grade-label');
+      const circle = document.getElementById('result-circle');
+      circle.setAttribute('stroke-dasharray', `${pct}, 100`);
+
+      if (pct >= 85) {
+        gradeEl.textContent = 'ممتاز 🌟';
+        circle.setAttribute('class', 'circle stroke-emerald-500');
+      } else if (pct >= 70) {
+        gradeEl.textContent = 'جيد جدًا 👍';
+        circle.setAttribute('class', 'circle stroke-brand-600');
+      } else if (pct >= 50) {
+        gradeEl.textContent = 'مقبول 💪';
+        circle.setAttribute('class', 'circle stroke-amber-500');
+      } else {
+        gradeEl.textContent = 'تحتاج مراجعة 📚';
+        circle.setAttribute('class', 'circle stroke-rose-500');
+      }
+
+      const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+      const s = String(state.timerSeconds % 60).padStart(2, '0');
+      document.getElementById('result-subtitle').textContent = `${state.examTitle} — الوقت المستغرق: ${m}:${s}`;
+
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (state.lastWrongQuestions.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `إعادة الأخطاء وغير المجاب (${state.lastWrongQuestions.length})`;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      switchView('view-results');
+      filterReview('all');
+    }
+
+    function retryWrongAnswers() {
+      if (state.lastWrongQuestions.length > 0) {
+        startExam('custom', null, state.lastWrongQuestions);
+      }
+    }
+
+    function filterReview(mode) {
+      ['all', 'wrong', 'correct'].forEach(m => {
+        const btn = document.getElementById(`filter-${m}`);
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white transition-colors';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+        }
+      });
+
+      const list = document.getElementById('review-list');
+      const items = state.examQuestions.map((q, idx) => {
+        const ua = state.answers[idx];
+        const isCorrect = ua === q.ans;
+        return { q, idx, ua, isCorrect };
+      }).filter(item => {
+        if (mode === 'correct') return item.isCorrect;
+        if (mode === 'wrong') return !item.isCorrect;
+        return true;
+      });
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="p-8 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm font-semibold">لا توجد أسئلة في هذا التصنيف.</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(({ q, idx, ua, isCorrect }) => {
+        const borderClass = isCorrect
+          ? 'border-emerald-200 dark:border-emerald-800/60'
+          : 'border-rose-200 dark:border-rose-800/60';
+        const badge = isCorrect
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">صحيحة</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-[11px] font-bold">${ua === undefined ? 'لم تُجب' : 'خاطئة'}</span>`;
+
+        return `
+          <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border ${borderClass} shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">س #${q.id}</span>
+                ${badge}
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">المصدر: ${q.src}</span>
+            </div>
+            <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white leading-relaxed">${q.q}</div>
+            <div class="text-xs sm:text-sm space-y-1 pt-1">
+              <div class="text-emerald-700 dark:text-emerald-400 font-semibold">✅ الإجابة الصحيحة: ${q.opts[q.ans]}</div>
+              ${(!isCorrect && ua !== undefined) ? `<div class="text-rose-600 dark:text-rose-400 font-semibold">❌ إجابتك: ${q.opts[ua]}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Boot
+    init();
+  </script>
 </body>
 </html>
